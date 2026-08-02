@@ -21,6 +21,9 @@ from cortex.tools import registry
 from cortex.memory import memory_manager
 from cortex.session import session_manager
 from cortex.mcp import mcp_manager
+from cortex.skills import skill_manager
+from cortex.memory_fts import fts_memory
+from cortex.gateway import get_gateway
 from cortex.ui import (
     console,
     print_banner,
@@ -56,7 +59,8 @@ app = typer.Typer(
 SLASH_COMMANDS = [
     "/audit", "/fix", "/plan", "/swarm", "/architect", "/shadow",
     "/meta", "/search", "/memory", "/skills", "/gateway", "/fts",
-    "/sessions", "/tokens", "/mcp", "/model", "/personality",
+    "/mcp", "/symbols", "/consolidate", "/sandbox",
+    "/sessions", "/tokens", "/model", "/personality",
     "/new", "/fork", "/resume", "/tools", "/clear", "/help"
 ]
 
@@ -224,7 +228,194 @@ def chat(
                     print_token_stats(stats)
 
                 elif slash_cmd == "/mcp":
-                    print_mcp_servers(mcp_manager.servers)
+                    if not arg:
+                        print_mcp_servers(mcp_manager.servers)
+                    else:
+                        parts = arg.split(maxsplit=1)
+                        subcmd = parts[0].lower() if parts else ""
+                        subarg = parts[1] if len(parts) > 1 else ""
+                        if subcmd == "list":
+                            print_mcp_servers(mcp_manager.servers)
+                        elif subcmd == "add":
+                            try:
+                                server_info = subarg.split(",")
+                                name = server_info[0].strip()
+                                cmd = server_info[1].strip() if len(server_info) > 1 else "node"
+                                args_list = [a.strip() for a in server_info[2].split()] if len(server_info) > 2 else []
+                                tool = registry.get_tool("add_mcp_server")
+                                result = tool.execute(name=name, command=cmd, args=args_list)
+                                print_success(result.output) if result.success else print_error(result.error)
+                            except Exception as e:
+                                print_error(f"Usage: /mcp add <name>,<command>,[args...]")
+                        elif subcmd == "start":
+                            tool = registry.get_tool("start_mcp_server")
+                            result = tool.execute(name=subarg or arg)
+                            print_success(result.output) if result.success else print_error(result.error)
+                        elif subcmd == "stop":
+                            tool = registry.get_tool("stop_mcp_server")
+                            result = tool.execute(name=subarg or arg)
+                            print_success(result.output) if result.success else print_error(result.error)
+                        elif subcmd == "remove":
+                            tool = registry.get_tool("remove_mcp_server")
+                            result = tool.execute(name=subarg or arg)
+                            print_success(result.output) if result.success else print_error(result.error)
+                        else:
+                            print_error(f"Unknown /mcp command: {subcmd}. Use: list, add, start, stop, remove")
+
+                elif slash_cmd == "/symbols":
+                    if not arg:
+                        print_error("Usage: /symbols <file_path> [symbol_name]")
+                    else:
+                        parts = arg.split(maxsplit=1)
+                        file_path = parts[0]
+                        symbol = parts[1] if len(parts) > 1 else ""
+                        if symbol:
+                            tool = registry.get_tool("find_symbol_definition")
+                            result = tool.execute(symbol_name=symbol, root_dir=".")
+                            console.print(Panel(result.output, title=f"[bold]🔍 Symbol Search: {symbol}[/bold]", border_style="cyan"))
+                        else:
+                            tool = registry.get_tool("analyze_file_structure")
+                            result = tool.execute(path=file_path)
+                            console.print(Panel(result.output, title=f"[bold]📊 Symbol Analysis: {file_path}[/bold]", border_style="cyan"))
+
+                elif slash_cmd == "/consolidate":
+                    session_target = arg or session_manager.get_current_session() or "default"
+                    tool = registry.get_tool("consolidate_memories")
+                    result = tool.execute(session_id=session_target)
+                    print_success(result.output) if result.success else print_error(result.error)
+                    if result.success:
+                        # Also show vector memory stats after consolidation
+                        tool_recall = registry.get_tool("recall_memories")
+                        if tool_recall:
+                            recall_result = tool_recall.execute(query="session consolidation")
+                            if recall_result.success:
+                                console.print(Panel(recall_result.output, title="[bold]🧠 Vector Memory Updated[/bold]", border_style="green"))
+
+                elif slash_cmd == "/sandbox":
+                    if not arg:
+                        print_error("Usage: /sandbox <command> [image_name]")
+                    else:
+                        parts = arg.split(maxsplit=1)
+                        command = parts[0]
+                        image = parts[1] if len(parts) > 1 else "python:3.11-slim"
+                        tool = registry.get_tool("execute_sandboxed_command")
+                        result = tool.execute(command=command, image=image)
+                        if result.success:
+                            console.print(Panel(result.output, title=f"[bold]🐳 Sandbox Result[/bold]", border_style="green"))
+                        else:
+                            print_error(result.error or result.output)
+
+                elif slash_cmd == "/skills":
+                    parts = arg.split(maxsplit=1)
+                    subcmd = parts[0].lower() if parts else "list"
+                    subarg = parts[1] if len(parts) > 1 else ""
+                    
+                    if subcmd == "create":
+                        if not subarg:
+                            print_error("Usage: /skills create <name> | <description> | <instructions>")
+                        else:
+                            try:
+                                name, desc, instr = subarg.split(" | ", 2)
+                                tool = registry.get_tool("create_skill")
+                                result = tool.execute(name=name.strip(), description=desc.strip(), instructions=instr.strip())
+                                print_success(result.output) if result.success else print_error(result.error)
+                            except ValueError:
+                                print_error("Usage: /skills create <name> | <description> | <instructions>")
+                    
+                    elif subcmd == "load":
+                        if not subarg:
+                            print_error("Usage: /skills load <name>")
+                        else:
+                            tool = registry.get_tool("load_skill")
+                            result = tool.execute(name=subarg.strip())
+                            if result.success:
+                                console.print(Panel(result.output, title=f"[bold]Skill: {subarg}[/bold]", border_style="cyan"))
+                            else:
+                                print_error(result.error)
+                    
+                    elif subcmd == "delete":
+                        if not subarg:
+                            print_error("Usage: /skills delete <name>")
+                        else:
+                            tool = registry.get_tool("delete_skill")
+                            result = tool.execute(name=subarg.strip())
+                            print_success(result.output) if result.success else print_error(result.error)
+                    
+                    elif subcmd in ["enable", "disable"]:
+                        if not subarg:
+                            print_error(f"Usage: /skills {subcmd} <name>")
+                        else:
+                            tool = registry.get_tool("toggle_skill")
+                            result = tool.execute(name=subarg.strip(), active=(subcmd == "enable"))
+                            print_success(result.output) if result.success else print_error(result.error)
+                    
+                    else:
+                        tool = registry.get_tool("list_skills")
+                        result = tool.execute(active_only=(subcmd != "all"))
+                        console.print(Panel(result.output or "No skills found.", title="[bold]📚 Skill Library[/bold]", border_style="cyan"))
+
+                elif slash_cmd == "/gateway":
+                    parts = arg.split(maxsplit=1)
+                    subcmd = parts[0].lower() if parts else "status"
+                    subarg = parts[1] if len(parts) > 1 else ""
+                    
+                    if subcmd == "start":
+                        host_port = subarg.split() if subarg else []
+                        host = host_port[0] if host_port else "0.0.0.0"
+                        port = int(host_port[1]) if len(host_port) > 1 else 8080
+                        tool = registry.get_tool("gateway_start")
+                        result = tool.execute(host=host, port=port)
+                        print_success(result.output) if result.success else print_error(result.error)
+                    
+                    elif subcmd == "stop":
+                        tool = registry.get_tool("gateway_stop")
+                        result = tool.execute()
+                        print_success(result.output) if result.success else print_error(result.error)
+                    
+                    elif subcmd == "trigger":
+                        if not subarg:
+                            print_error("Usage: /gateway trigger <prompt>")
+                        else:
+                            tool = registry.get_tool("gateway_trigger")
+                            result = tool.execute(prompt=subarg)
+                            console.print(Panel(result.output or "No output", title="[bold]Gateway Result[/bold]", border_style="green" if result.success else "red"))
+                    
+                    else:
+                        tool = registry.get_tool("gateway_status")
+                        result = tool.execute()
+                        console.print(Panel(result.output, title="[bold]🌐 Gateway Status[/bold]", border_style="cyan"))
+
+                elif slash_cmd == "/fts":
+                    parts = arg.split(maxsplit=1)
+                    subcmd = parts[0].lower() if parts else "search"
+                    subarg = parts[1] if len(parts) > 1 else ""
+                    
+                    if subcmd == "search":
+                        if not subarg:
+                            print_error("Usage: /fts search <query> [session_id]")
+                        else:
+                            query_parts = subarg.split(maxsplit=1)
+                            query = query_parts[0]
+                            session_id = query_parts[1] if len(query_parts) > 1 else None
+                            tool = registry.get_tool("search_fts_memory")
+                            result = tool.execute(query=query, session_id=session_id)
+                            console.print(Panel(result.output, title=f"[bold]🔍 FTS Search: {query}[/bold]", border_style="cyan"))
+                    
+                    elif subcmd == "stats":
+                        tool = registry.get_tool("fts_memory_stats")
+                        result = tool.execute()
+                        console.print(Panel(result.output, title="[bold]📊 FTS Statistics[/bold]", border_style="cyan"))
+                    
+                    elif subcmd == "clear":
+                        if not subarg:
+                            print_error("Usage: /fts clear <session_id>")
+                        else:
+                            tool = registry.get_tool("clear_fts_session")
+                            result = tool.execute(session_id=subarg.strip())
+                            print_success(result.output) if result.success else print_error(result.error)
+                    
+                    else:
+                        print_error(f"Unknown FTS command: {subcmd}. Use: search, stats, clear")
 
                 elif slash_cmd == "/model":
                     if arg:

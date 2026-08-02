@@ -1,86 +1,112 @@
-# Cortex - Autonomous AI Terminal Engine ⚡
+# Cortex: Autonomous AI Terminal Agent Engine
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python" />
-  <img src="https://img.shields.io/badge/Architecture-100--Agent%20Swarm-magenta?style=for-the-badge" />
-  <img src="https://img.shields.io/badge/Built%20By-codeXbt-brightgreen?style=for-the-badge&logo=github" />
-  <img src="https://img.shields.io/badge/License-MIT-yellow?style=for-the-badge" />
+  <img src="https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python Version" />
+  <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
+  <img src="https://img.shields.io/badge/PRs-Welcome-brightgreen?style=for-the-badge" alt="PRs Welcome" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-orange?style=for-the-badge" alt="OS Platform" />
+<p align="center">
+  <img src="demo.gif" alt="Cortex AI Terminal Demo" width="100%" />
 </p>
 
-```text
-+--------------------------------------------------------------+
-|                                                              |
-|   ██████╗ ██████╗ ██████╗ ████████╗███████╗██╗  ██╗          |
-|  ██╔════╝██╔═══██╗██╔══██╗╚══██╔══╝██╔════╝╚██╗██╔╝          |
-|  ██║     ██║   ██║██████╔╝   ██║   █████╗   ╚███╔╝           |
-|  ██║     ██║   ██║██╔══██╗   ██║   ██╔══╝   ██╔██╗           |
-|  ╚██████╗╚██████╔╝██║  ██║   ██║   ███████╗██╔╝ ██╗          |
-|   ╚═════╝ ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝╚═╝  ╚═╝          |
-|                                                              |
-|            Autonomous AI Terminal Engine                     |
-+--------------------------------------------------------------+
+---
+
+## ⚡ Overview
+
+**Cortex** is a high-performance, open-source autonomous AI terminal agent engine designed for native operating system automation, intelligent tool synthesis, and zero copy-paste developer workflows.
+
+It operates directly inside your local environment—executing terminal commands, synthesizing custom Python tools on-the-fly, analyzing codebases using AST symbol navigation, and deploying multi-agent parallel swarms.
+
+```
+cortex • DeepSeek-V4-Pro (custom) • session: default • d:\workspace
+────────────────────────────────────────────────────────────────────────────
+
+⏺ execute_command(command="git status")
+  ╵ On branch main
+  ╵ Your branch is up to date with 'origin/main'.
+
+● Cortex
+I have inspected your local repository. Everything is up to date and clean.
 ```
 
-> **Cortex** is a next-generation autonomous AI agent engine designed to operate directly inside your terminal workspace. Built by **codeXbt**, Cortex eliminates the frustrating copy-paste loop between ChatGPT, VS Code, and the terminal by featuring **Self-Evolving Tool Synthesis**, a **100-Sub-Agent Swarm Matrix**, and a **Zero-Copy Shadow Auto-Healer**.
+---
+
+## 🔥 Key Features
+
+- 🧬 **Self-Evolving Tool Creator (`cortex meta`)**: Dynamically writes, compiles, and registers custom Python tools on-the-fly when faced with missing capabilities.
+- 🐙 **GitHub Autonomous Dev (`cortex github`)**: Clones repositories, analyzes issue specs, applies code fixes, runs tests, and submits Pull Requests automatically.
+- 🐝 **Multi-Agent Swarm Matrix (`cortex swarm`)**: Deploys 100 parallel sub-agents (Architect, Coder, Security Auditor, Tester) simultaneously inside your terminal workspace.
+- 🔌 **Model Context Protocol (MCP) Support**: Connects to external MCP servers (`~/.cortex/mcp_servers.json`) via Stdio/SSE to fetch dynamic tool schemas.
+- 🧩 **AST Symbol Navigator**: Parses Abstract Syntax Tree structures across Python, TypeScript, and JavaScript codebases to locate symbols and definitions instantly.
+- 🧠 **Automatic Memory Consolidation**: Summarizes session histories into long-term vector facts and high-speed SQLite FTS5 full-text search indexes.
+- 🛡️ **Interactive Safety & Sandboxing**: Prompts for user confirmation before executing mutating actions, with optional Docker container sandboxed execution.
 
 ---
 
-## 🔥 Key Groundbreaking Features
+## 🚀 Quick Start
 
-### 1. 🧬 Self-Evolving Tool Synthesis (`/meta`)
-When faced with an unsupported requirement (e.g. *"fetch stock prices"*, *"extract MP3 from video"*), Cortex **synthesizes its own Python tool on-the-fly**, compiles it dynamically, registers it into its tool registry, and executes the user task instantly!
-
-### 2. 🐝 100-Sub-Agent Parallel Swarm Matrix (`/swarm`)
-Deploy up to **100 concurrent parallel sub-agent workers** (`Worker-001` through `Worker-100`) sharded into specialized execution pools:
-- **25x Planners** (System Architecture Design)
-- **25x Coders** (Parallel Source Code Generation)
-- **25x Auditors** (Vulnerability & Bug Scanning)
-- **25x Testers** (Verification & Health Checks)
-
-### 3. 👻 Shadow Error Interceptor & Auto-Healer (`/shadow`)
-Monitors terminal command outputs and script execution in real-time. When a command fails or crashes, Cortex **intercepts the stack trace**, diagnoses the root cause, and applies precision fixes to your workspace files—**without opening a browser window or copying code**.
-
-### 4. 🏗️ Prompt-to-Live-App Full-Stack Architect (`/architect`)
-Takes a high-level natural prompt (e.g. *"Build a Node.js + React Dashboard with SQLite"*), writes all multi-directory source files, runs package installation (`npm install`/`pip install`), starts local dev servers, and **automatically launches your live web app in the browser**.
-
-### 5. 💬 100% Natural Conversation Intent Router
-No manual slash commands required! Simply type in plain English or Hinglish:
-- *"is error ko fix karo"* ➔ Auto Fix Protocol
-- *"nayi web app banao"* ➔ Auto Full-Stack Architect
-- *"security bugs check karo"* ➔ Auto Code Auditor
-
-### 6. ⏪ 1-Click Workspace Snapshot & Rollback (`/rollback`)
-Automatically creates workspace backups before destructive or multi-file edits. Instant 1-click restore (`cortex rollback`) if you want to undo recent agent modifications.
-
----
-
-## 💻 Quickstart & Installation
+### Installation
 
 ```bash
 # Clone repository
-git clone https://github.com/codeXbt/cortex.git
+git clone https://github.com/your-username/cortex.git
 cd cortex
 
-# Install dependencies in editable mode
+# Install dependencies and setup package
 pip install -e .
+```
 
-# Launch Cortex
+### Configuration
+
+Configure your LLM provider API keys (OpenRouter, Google Gemini, OpenAI, or Custom Channel):
+
+```bash
+cortex config --openrouter-key "YOUR_API_KEY" --model "DeepSeek-V4-Pro"
+```
+
+### Usage
+
+```bash
+# Start interactive REPL
 cortex
+
+# Execute direct command
+cortex run "Inspect disk usage and list top 5 memory-heavy processes" -y
+
+# Deploy multi-agent swarm
+cortex swarm "Build a REST API in FastAPI with SQLite and unit tests"
 ```
 
 ---
 
-## 🤝 Join the codeXbt Developer Movement!
+## 🛠️ Slash Commands Reference
 
-Cortex is an open-source initiative built for developers who want to push the boundaries of agentic AI. 
+Type `/` inside the interactive terminal to trigger live dropdown autocompletion:
 
-We are actively building the future of autonomous terminal engineering. Whether you want to contribute new tool modules, optimize the 100-agent swarm matrix, or enhance multi-modal capabilities:
-
-👉 **GitHub Repository:** [github.com/codeXbt/cortex](https://github.com/codeXbt/cortex)  
-⭐ **Star the repo, fork, open a PR, and let's build the future together!**
+| Command | Description |
+| :--- | :--- |
+| `/audit <path>` | Perform deep security, bug, and code quality audit |
+| `/fix <issue>` | Interactively diagnose, patch, and re-test code |
+| `/plan <goal>` | Generate technical architecture implementation plan |
+| `/swarm <task>` | Deploy parallel multi-agent matrix |
+| `/architect <app>` | Build full-stack application & launch local dev server |
+| `/shadow <cmd>` | Monitor command execution & auto-heal errors in-place |
+| `/meta <tool>` | Synthesize custom Python tool dynamically |
+| `/mcp` | List configured Model Context Protocol servers |
+| `/symbols` | Parse source file AST symbols and definitions |
+| `/skills` | Manage persistent reusable Markdown skills |
+| `/gateway` | Control Omni-Channel HTTP/Telegram/Discord gateway daemon |
+| `/fts <query>` | Search SQLite FTS5 full-text memory index |
+| `/tools` | Display active Tool Registry |
 
 ---
 
-## 📜 License
+## 🤝 Contributing
 
-Distributed under the MIT License. See `LICENSE` for details.
+Contributions are welcome! Please check out [CONTRIBUTING.md](CONTRIBUTING.md) to learn how to add custom tools in under 10 lines of code.
+
+---
+
+## 📄 License
+
+This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.

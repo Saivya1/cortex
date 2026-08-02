@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cortex-agent"
 version = "0.2.0"
-description = "Cortex - Autonomous AI Terminal Agent inspired by Hermes"
+description = "Cortex - Autonomous AI Terminal Agent designed for high-performance OS automation"
 readme = "README.md"
 requires-python = ">=3.9"
 dependencies = [
