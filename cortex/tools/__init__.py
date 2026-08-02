@@ -7,6 +7,7 @@ import cortex.tools.github_ops
 import cortex.tools.ast_search
 import cortex.tools.sandbox
 import cortex.tools.browser_automation
+import cortex.tools.slack
 
 # Automatically load any dynamic self-evolving tools from ~/.cortex/custom_tools/
 load_custom_tools()
