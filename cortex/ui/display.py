@@ -30,10 +30,10 @@ from cortex.config import HISTORY_FILE
 
 console = Console()
 
-# ─── Cortex CLI / Cortex Agent CLI Aesthetic System ──────────────────────────────
+# ─── Professional Minimalist Aesthetic System ──────────────────────────────
 
 def print_banner(model: str = "DeepSeek-V4-Pro", provider: str = "custom", session_id: str = None):
-    """Print ultra-sleek, minimalist Cortex CLI / Cortex Agent CLI header bar."""
+    """Print ultra-sleek, professional header bar with Cortex branding."""
     cwd = os.getcwd()
     session_str = session_id or 'default'
     
@@ -61,8 +61,8 @@ def print_user_msg(msg: str):
 
 def print_agent_msg(msg: str):
     """
-    Cortex CLI style flowing response rendering.
-    Prints cleanly without heavy bounding boxes.
+    Flowing markdown response rendering.
+    Prints cleanly with Cortex header badge.
     """
     console.print("\n[bold cyan]● Cortex[/bold cyan]")
     
@@ -89,7 +89,7 @@ def print_agent_msg(msg: str):
 
 def print_tool_call(name: str, args: dict, is_dangerous: bool):
     """
-    Cortex CLI style tool execution badge:
+    Compact tool execution badge:
     ⏺ execute_command(command="...")
     """
     play_sound("tool")
@@ -109,7 +109,7 @@ def print_tool_call(name: str, args: dict, is_dangerous: bool):
 
 def print_tool_result(success: bool, output: str, error: str = None):
     """
-    Cortex CLI style compact tool result output with subtle left border line.
+    Compact tool result output with subtle left border line.
     """
     if success:
         clean_out = output.strip() if output else "Done"
@@ -160,10 +160,6 @@ def print_help_menu():
     console.print("  [bold yellow]/architect <app>[/bold yellow] • Build full-stack app & launch dev server")
     console.print("  [bold yellow]/shadow <cmd>[/bold yellow]   • Monitor command execution & auto-heal errors")
     console.print("  [bold yellow]/meta <tool>[/bold yellow]     • Synthesize custom python tool dynamically")
-    console.print("  [bold yellow]/mcp <cmd> <...>[/bold yellow]  • Manage MCP servers (list, add, start, stop, remove)")
-    console.print("  [bold yellow]/symbols <path> [sym][/bold yellow]  • AST symbol search & file structure analysis")
-    console.print("  [bold yellow]/consolidate [sid][/bold yellow] • Auto memory consolidation & fact extraction")
-    console.print("  [bold yellow]/sandbox <cmd> [img][/bold yellow] • Isolated Docker sandbox execution")
     console.print("  [bold yellow]/tools[/bold yellow]           • Display active Tool Registry")
     console.print("  [bold yellow]/clear[/bold yellow]           • Clear terminal screen")
     console.print("  [bold yellow]/help[/bold yellow]            • Display command menu\n")
@@ -176,8 +172,6 @@ def print_tools_table(tools_list):
     for t in tools_list:
         table.add_row(t.name if hasattr(t, 'name') else t.get('name'), "YES" if getattr(t, 'is_dangerous', False) else "No", t.description if hasattr(t, 'description') else t.get('description'))
     console.print(table)
-
-# ─── Additional UI Helpers for Cortex Commands ─────────────────────────────
 
 def print_memories(memories: List[Dict[str, Any]]):
     if not memories:

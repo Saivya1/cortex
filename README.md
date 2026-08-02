@@ -1,13 +1,25 @@
-# Cortex: Autonomous AI Terminal Agent Engine
+<div align="center">
+
+# ⚡ Cortex
+
+### Autonomous AI Terminal Agent Engine
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.10%2B-blue?style=for-the-badge&logo=python&logoColor=white" alt="Python Version" />
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License" />
   <img src="https://img.shields.io/badge/PRs-Welcome-brightgreen?style=for-the-badge" alt="PRs Welcome" />
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-orange?style=for-the-badge" alt="OS Platform" />
-<p align="center">
-  <img src="demo.gif" alt="Cortex AI Terminal Demo" width="100%" />
 </p>
+
+<br />
+
+<p align="center">
+  <a href="https://github.com/codexbt/cortex">
+    <img src="demo.gif" alt="Cortex Interactive Terminal Demo" width="90%" style="border-radius: 10px; box-shadow: 0 8px 30px rgba(0,0,0,0.5);" />
+  </a>
+</p>
+
+</div>
 
 ---
 
@@ -49,7 +61,7 @@ I have inspected your local repository. Everything is up to date and clean.
 
 ```bash
 # Clone repository
-git clone https://github.com/your-username/cortex.git
+git clone https://github.com/codexbt/cortex.git
 cd cortex
 
 # Install dependencies and setup package
