@@ -1,5 +1,6 @@
 import sys
 import os
+import json
 
 # Ensure UTF-8 output on Windows consoles
 if hasattr(sys.stdout, 'reconfigure'):
@@ -24,6 +25,7 @@ from cortex.mcp import mcp_manager
 from cortex.skills import skill_manager
 from cortex.memory_fts import fts_memory
 from cortex.gateway import get_gateway
+from cortex.agent_manager import agent_manager, print_worktree_table
 from cortex.ui import (
     console,
     print_banner,
@@ -60,6 +62,7 @@ SLASH_COMMANDS = [
     "/audit", "/fix", "/plan", "/swarm", "/architect", "/shadow",
     "/meta", "/search", "/memory", "/skills", "/gateway", "/fts",
     "/mcp", "/symbols", "/consolidate", "/sandbox",
+    "/worktree", "/agent",
     "/sessions", "/tokens", "/model", "/personality",
     "/new", "/fork", "/resume", "/tools", "/clear", "/help"
 ]
@@ -304,6 +307,89 @@ def chat(
                             console.print(Panel(result.output, title=f"[bold]🐳 Sandbox Result[/bold]", border_style="green"))
                         else:
                             print_error(result.error or result.output)
+
+                elif slash_cmd == "/worktree":
+                    if not arg:
+                        print_worktree_table(agent_manager.list_worktrees())
+                    else:
+                        parts = arg.split(maxsplit=1)
+                        subcmd = parts[0].lower() if parts else ""
+                        subarg = parts[1] if len(parts) > 1 else ""
+                        if subcmd == "create":
+                            try:
+                                name_parts = subarg.split() if subarg else []
+                                name = name_parts[0] if name_parts else None
+                                branch = name_parts[1] if len(name_parts) > 1 else None
+                                session = agent_manager.create_worktree(name=name, branch=branch)
+                                print_success(f"Worktree created: {session.name} (branch: {session.branch}, id: {session.id})")
+                            except Exception as e:
+                                print_error(str(e))
+                        elif subcmd == "list":
+                            print_worktree_table(agent_manager.list_worktrees())
+                        elif subcmd == "start":
+                            sid = subarg.strip() if subarg else None
+                            if sid:
+                                if agent_manager.start_worktree(sid):
+                                    print_success(f"Worktree {sid} marked as busy")
+                                else:
+                                    print_error(f"Worktree {sid} not found")
+                        elif subcmd == "stop":
+                            sid = subarg.strip() if subarg else None
+                            if sid:
+                                if agent_manager.stop_worktree(sid):
+                                    print_success(f"Worktree {sid} marked as idle")
+                                else:
+                                    print_error(f"Worktree {sid} not found")
+                        elif subcmd == "remove":
+                            sid = subarg.strip() if subarg else None
+                            if sid:
+                                if agent_manager.remove_worktree(sid):
+                                    print_success(f"Worktree {sid} removed")
+                                else:
+                                    print_error(f"Worktree {sid} not found")
+                        elif subcmd == "merge":
+                            sid = subarg.strip() if subarg else None
+                            if sid:
+                                try:
+                                    agent_manager.merge_worktree(sid)
+                                    print_success(f"Worktree {sid} merged to main")
+                                except Exception as e:
+                                    print_error(str(e))
+                        elif subcmd == "prune":
+                            count = agent_manager.prune_orphaned()
+                            print_success(f"Pruned {count} orphaned worktrees")
+                        else:
+                            print_error(f"Unknown /worktree command: {subcmd}. Use: create, list, start, stop, remove, merge, prune")
+
+                elif slash_cmd == "/agent":
+                    if not arg:
+                        status = agent_manager.get_status()
+                        console.print(Panel(
+                            f"[bold cyan]Total Sessions:[/bold cyan] {status['total_sessions']}\n"
+                            f"[bold cyan]Idle:[/bold cyan] {status['states']['idle']} | "
+                            f"[bold cyan]Busy:[/bold cyan] {status['states']['busy']} | "
+                            f"[bold cyan]Retry:[/bold cyan] {status['states']['retry']} | "
+                            f"[bold cyan]Offline:[/bold cyan] {status['states']['offline']} | "
+                            f"[bold cyan]Waiting:[/bold cyan] {status['states']['waiting']}\n"
+                            f"[bold cyan]Worktrees Dir:[/bold cyan] {status['worktrees_dir']}\n"
+                            f"[bold cyan]Config:[/bold cyan] {status['config_file']}",
+                            title="[bold]🤖 Agent Manager Status[/bold]",
+                            border_style="cyan"
+                        ))
+                    else:
+                        parts = arg.split(maxsplit=1)
+                        subcmd = parts[0].lower() if parts else ""
+                        subarg = parts[1] if len(parts) > 1 else ""
+                        if subcmd == "status":
+                            status = agent_manager.get_status()
+                            console.print(Panel(
+                                f"Total: {status['total_sessions']}\n"
+                                f"States: {json.dumps(status['states'])}",
+                                title="[bold]Agent Status[/bold]",
+                                border_style="cyan"
+                            ))
+                        else:
+                            print_error(f"Unknown /agent command: {subcmd}. Use: status")
 
                 elif slash_cmd == "/skills":
                     parts = arg.split(maxsplit=1)
