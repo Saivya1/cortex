@@ -5,9 +5,20 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "cortex-agent"
 version = "0.2.0"
-description = "Cortex - Autonomous AI Terminal Agent designed for high-performance OS automation"
+description = "Cortex - Autonomous AI Terminal Agent Engine designed for high-performance OS automation"
 readme = "README.md"
 requires-python = ">=3.9"
+keywords = [
+    "python",
+    "ai-agent",
+    "cli",
+    "good-first-issue",
+    "hacktoberfest",
+    "open-source",
+    "agent-engine",
+    "llm",
+    "deepseek"
+]
 dependencies = [
     "rich>=13.7.0",
     "typer>=0.9.0",
