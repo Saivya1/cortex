@@ -11,6 +11,8 @@ import cortex.scheduler
 import cortex.tools.vision
 import cortex.messaging
 import cortex.memory_vector
+import cortex.skills
+import cortex.memory_fts
 
 # Automatically load any dynamic self-evolving tools from ~/.cortex/custom_tools/
 load_custom_tools()

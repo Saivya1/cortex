@@ -55,9 +55,9 @@ app = typer.Typer(
 
 SLASH_COMMANDS = [
     "/audit", "/fix", "/plan", "/swarm", "/architect", "/shadow",
-    "/meta", "/search", "/memory", "/sessions", "/tokens", "/mcp",
-    "/model", "/personality", "/new", "/fork", "/resume",
-    "/tools", "/clear", "/help"
+    "/meta", "/search", "/memory", "/skills", "/gateway", "/fts",
+    "/sessions", "/tokens", "/mcp", "/model", "/personality",
+    "/new", "/fork", "/resume", "/tools", "/clear", "/help"
 ]
 
 
