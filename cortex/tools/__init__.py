@@ -6,7 +6,11 @@ from cortex.tools.meta_creator import load_custom_tools
 import cortex.tools.github_ops
 import cortex.tools.auditor
 import cortex.tools.code_fixer
-import cortex.tools.web_search
+import cortex.tools.browser
+import cortex.scheduler
+import cortex.tools.vision
+import cortex.messaging
+import cortex.memory_vector
 
 # Automatically load any dynamic self-evolving tools from ~/.cortex/custom_tools/
 load_custom_tools()
