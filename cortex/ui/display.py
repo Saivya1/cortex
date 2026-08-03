@@ -21,6 +21,7 @@ from rich.columns import Columns
 from rich.text import Text
 from rich.syntax import Syntax
 from rich.style import Style
+from rich.terminal_theme import MONOKAI
 from rich import box
 from prompt_toolkit import PromptSession
 from prompt_toolkit.history import FileHistory
@@ -28,7 +29,7 @@ from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
 from cortex.ui.audio import play_sound
 from cortex.config import HISTORY_FILE
 
-console = Console()
+console = Console(record=True)
 
 # ─── Professional Minimalist Aesthetic System ──────────────────────────────
 
@@ -144,6 +145,19 @@ def print_error(msg: str):
 
 def print_success(msg: str):
     console.print(f"[bold green]✓[/bold green] {msg}")
+
+def export_session(fmt: str) -> str:
+    export_dir = os.path.expanduser("~/.cortex/exports")
+    os.makedirs(export_dir, exist_ok=True)
+    timestamp = time.strftime("%Y%m%d_%H%M%S")
+    file_name = f"session_{timestamp}.{fmt}"
+    file_path = os.path.join(export_dir, file_name)
+    
+    if fmt == "svg":
+        console.save_svg(file_path, title="Cortex Session", theme=MONOKAI)
+    else:
+        console.save_html(file_path, theme=MONOKAI)
+    return file_path
 
 def get_input_prompt(session_id: str = "default") -> PromptSession:
     history_file = os.path.join(os.path.dirname(HISTORY_FILE), f"history_{session_id}.txt")

@@ -19,6 +19,7 @@ from cortex.ui.display import (
     print_token_stats,
     print_sessions,
     print_mcp_servers,
+    export_session,
 )
 
 __all__ = [
@@ -42,4 +43,5 @@ __all__ = [
     "print_token_stats",
     "print_sessions",
     "print_mcp_servers",
+    "export_session",
 ]

@@ -47,6 +47,7 @@ from cortex.ui import (
     print_token_stats,
     print_sessions,
     print_mcp_servers,
+    export_session,
 )
 from rich.live import Live
 from rich.panel import Panel
@@ -64,7 +65,7 @@ SLASH_COMMANDS = [
     "/mcp", "/symbols", "/consolidate", "/sandbox",
     "/worktree", "/agent", "/dashboard", "/vision",
     "/sessions", "/tokens", "/model", "/personality",
-    "/new", "/fork", "/resume", "/tools", "/clear", "/help"
+    "/new", "/fork", "/resume", "/tools", "/clear", "/help","/export",
 ]
 
 
@@ -584,6 +585,14 @@ def chat(
                         print_sessions(sessions, session_manager.get_current_session())
                         console.print("[dim]Use /resume <id> to resume a session.[/dim]\n")
 
+                elif slash_cmd == "/export":
+                    fmt = arg.strip().lower() if arg else "html"
+                    if fmt not in ("html", "svg"):
+                        print_error("Usage: /export [html|svg]")
+                    else:
+                        filepath = export_session(fmt)
+                        print_success(f"Session exported to: {filepath}")
+                        
                 else:
                     print_error(f"Unknown command '{slash_cmd}'", "Type /help for available commands.")
 
