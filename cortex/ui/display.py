@@ -208,6 +208,7 @@ def print_help_menu():
     table.add_row("", "/consolidate", "Consolidate facts into vector memory")
     table.add_row("", "/dashboard", "Launch web dashboard (FastAPI + HTMX)")
     table.add_row("", "/vision <img>", "Multi-modal image analysis with vision LLM")
+    table.add_row("", "/export [fmt]", "Export session as dark-themed HTML or SVG")
     table.add_row("", "/tools", "Display active Tool Registry")
     table.add_row("", "/clear", "Clear terminal screen")
 
