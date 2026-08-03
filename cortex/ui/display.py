@@ -232,17 +232,53 @@ def print_architect_activation(app_spec: str):
 def print_shadow_activation(cmd: str):
     console.print(f"\n[bold magenta]👻 Shadow Engine Active:[/bold magenta] {cmd}")
 
-# Status Bar class compatibility stub
+# Status Bar class
 class StatusBar:
     def __init__(self):
-        pass
+        self.model = ""
+        self.session = ""
+        self.status = ""
+        self.tokens_in = 0
+        self.tokens_out = 0
+        self.cost = 0.0
+
     def start(self):
         pass
+
     def stop(self):
         pass
-    def update(self, **kwargs):
-        pass
+
+    def update(self, model: str = None, session: str = None, tokens_in: int = None,
+               tokens_out: int = None, cost: float = None):
+        if model is not None:
+            self.model = model
+        if session is not None:
+            self.session = session
+        if tokens_in is not None:
+            self.tokens_in = tokens_in
+        if tokens_out is not None:
+            self.tokens_out = tokens_out
+        if cost is not None:
+            self.cost = cost
+
     def set_status(self, status: str):
-        pass
+        self.status = status
+
+    def render(self) -> str:
+        status_emoji = {
+            "ready": "●",
+            "thinking": "◌",
+            "tool": "⏺",
+            "done": "✓",
+            "error": "✗",
+        }
+        emoji = status_emoji.get(self.status, "●")
+        parts = [f"{emoji} {self.status or 'ready'}"]
+        if self.tokens_in or self.tokens_out:
+            parts.append(f"in:{self.tokens_in} out:{self.tokens_out}")
+        if self.cost:
+            parts.append(f"${self.cost:.4f}")
+        return f"[dim]{' | '.join(parts)}[/dim]"
+
 
 status_bar = StatusBar()
