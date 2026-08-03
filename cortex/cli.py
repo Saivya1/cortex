@@ -26,6 +26,7 @@ from cortex.skills import skill_manager
 from cortex.memory_fts import fts_memory
 from cortex.gateway import get_gateway
 from cortex.agent_manager import agent_manager, print_worktree_table
+from cortex.twitter.automation_skill import twitter_automation_skill  # noqa: E402
 from cortex.ui import (
     console,
     print_banner,
@@ -65,7 +66,8 @@ SLASH_COMMANDS = [
     "/mcp", "/symbols", "/consolidate", "/sandbox",
     "/worktree", "/agent", "/dashboard", "/vision",
     "/sessions", "/tokens", "/model", "/personality",
-    "/new", "/fork", "/resume", "/tools", "/clear", "/help","/export",
+    "/new", "/fork", "/resume", "/tools", "/clear", "/help", "/export",
+    "/twitter-automation", "/twitter",
 ]
 
 
@@ -592,6 +594,11 @@ def chat(
                     else:
                         filepath = export_session(fmt)
                         print_success(f"Session exported to: {filepath}")
+
+                elif slash_cmd in ["/twitter-automation", "/twitter"]:
+                    import asyncio
+                    result = asyncio.run(twitter_automation_skill.execute(slash_cmd, arg))
+                    console.print(result)
                         
                 else:
                     print_error(f"Unknown command '{slash_cmd}'", "Type /help for available commands.")

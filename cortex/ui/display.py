@@ -210,7 +210,13 @@ def print_help_menu():
     table.add_row("", "/vision <img>", "Multi-modal image analysis with vision LLM")
     table.add_row("", "/export [fmt]", "Export session as dark-themed HTML or SVG")
     table.add_row("", "/tools", "Display active Tool Registry")
-    table.add_row("", "/clear", "Clear terminal screen")
+
+    # Social & Automation
+    table.add_row("🐦 Social & Auto", "/twitter-automation", "Twitter/X automation setup & management")
+    table.add_row("", "/twitter <cmd>", "Quick Twitter commands (alias)")
+
+    # Utility
+    table.add_row("🔧 Utility", "/clear", "Clear terminal screen")
 
     console.print()
     console.print(table)
