@@ -28,43 +28,48 @@ from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
 from cortex.ui.audio import play_sound
 from cortex.config import HISTORY_FILE
 
-console = Console()
+console = Console(highlight=False)
 
-# ─── Professional Minimalist Aesthetic System ──────────────────────────────
+# ─── Professional CLI Aesthetic System ──────────────────────────────────────
 
 def print_banner(model: str = "DeepSeek-V4-Pro", provider: str = "custom", session_id: str = None):
     """Print ultra-sleek, professional header bar with Cortex branding."""
     cwd = os.getcwd()
     session_str = session_id or 'default'
-    
-    header_content = (
-        f"[bold bright_cyan]cortex[/bold bright_cyan] [dim]•[/dim] "
-        f"[bold white]{model}[/bold white] [dim]({provider})[/dim] [dim]•[/dim] "
-        f"[dim]session:[/dim] [cyan]{session_str}[/cyan] [dim]•[/dim] "
-        f"[dim]{cwd}[/dim]"
-    )
+
+    # Truncate long paths
+    display_path = cwd
+    if len(cwd) > 50:
+        display_path = "..." + cwd[-47:]
 
     console.print()
-    console.print(Panel(
-        header_content,
-        border_style="cyan",
-        box=box.ROUNDED,
-        expand=False,
-        padding=(0, 2)
-    ))
-    console.print("[dim]Type [bold yellow]'/'[/bold yellow] for commands, [bold yellow]'exit'[/bold yellow] to quit.[/dim]\n")
+
+    # Top border line
+    width = max(70, len(cwd) + 10)
+    console.print(f"[dim]{'─' * width}[/dim]")
+
+    # Brand line
+    console.print(f"  [bold bright_cyan]⬡[/bold bright_cyan] [bold bright_cyan]CORTEX[/bold bright_cyan] [dim]│[/dim] [bold white]{model}[/bold white] [dim]│[/dim] [dim]{provider}[/dim]")
+
+    # Info line
+    console.print(f"  [dim]session:[/dim] [cyan]{session_str}[/cyan] [dim]│[/dim] [dim]{display_path}[/dim]")
+
+    # Bottom border line
+    console.print(f"[dim]{'─' * width}[/dim]")
+
+    console.print(f"\n[dim]  [bold yellow]/[/bold yellow] commands  ·  [bold white]exit[/bold white] to quit[/dim]\n")
     play_sound("success")
 
 def print_user_msg(msg: str):
     """Clean minimalist user prompt rendering."""
-    console.print(f"\n[bold bright_cyan]>[/bold bright_cyan] [bright_white]{msg}[/bright_white]")
+    console.print(f"\n[bold bright_cyan]❯[/bold bright_cyan] [bright_white]{msg}[/bright_white]")
 
 def print_agent_msg(msg: str):
     """
     Flowing markdown response rendering.
     Prints cleanly with Cortex header badge.
     """
-    console.print("\n[bold cyan]● Cortex[/bold cyan]")
+    console.print("\n[bold bright_cyan]⬡ Cortex[/bold bright_cyan]")
     
     if "```" in msg:
         parts = msg.split("```")
@@ -150,7 +155,9 @@ def get_input_prompt(session_id: str = "default") -> PromptSession:
     return PromptSession(
         history=FileHistory(history_file),
         auto_suggest=AutoSuggestFromHistory(),
-        message="> "
+        message=[
+            ("class:prompt", "[bold bright_cyan]❯ [/bold bright_cyan]"),
+        ],
     )
 
 def print_help_menu():
@@ -265,20 +272,29 @@ class StatusBar:
         self.status = status
 
     def render(self) -> str:
-        status_emoji = {
+        status_colors = {
+            "ready": "green",
+            "thinking": "yellow",
+            "tool": "cyan",
+            "done": "green",
+            "error": "red",
+        }
+        status_icons = {
             "ready": "●",
             "thinking": "◌",
             "tool": "⏺",
             "done": "✓",
             "error": "✗",
         }
-        emoji = status_emoji.get(self.status, "●")
-        parts = [f"{emoji} {self.status or 'ready'}"]
+        status = self.status or "ready"
+        color = status_colors.get(status, "green")
+        icon = status_icons.get(status, "●")
+        parts = [f"[bold {color}]{icon} {status}[/bold {color}]"]
         if self.tokens_in or self.tokens_out:
-            parts.append(f"in:{self.tokens_in} out:{self.tokens_out}")
+            parts.append(f"[dim]in:{self.tokens_in} out:{self.tokens_out}[/dim]")
         if self.cost:
-            parts.append(f"${self.cost:.4f}")
-        return f"[dim]{' | '.join(parts)}[/dim]"
+            parts.append(f"[dim]${self.cost:.4f}[/dim]")
+        return f"[dim]{' │ '.join(parts)}[/dim]"
 
 
 status_bar = StatusBar()
