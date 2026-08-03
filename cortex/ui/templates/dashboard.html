@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cortex Dashboard</title>
+    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
+    <script src="https://unpkg.com/alpinejs@3.13.3/dist/cdn.min.js" defer></script>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <style>
+        .sidebar { transition: transform 0.3s ease; }
+        @media (max-width: 768px) {
+            .sidebar { transform: translateX(-100%); }
+            .sidebar.open { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body class="bg-gray-900 text-gray-100 min-h-screen" x-data="{ sidebarOpen: false }">
+    <!-- Sidebar -->
+    <aside class="sidebar fixed inset-y-0 left-0 z-50 w-64 bg-gray-800 border-r border-gray-700 transform -translate-x-full lg:translate-x-0 lg:static lg:inset-auto" :class="{ 'open': sidebarOpen }" x-show="sidebarOpen" x-transition>
+        <div class="flex flex-col h-full">
+            <div class="p-4 border-b border-gray-700">
+                <h1 class="text-xl font-bold text-cyan-400">Cortex</h1>
+                <p class="text-xs text-gray-500">AI Terminal Engine</p>
+            </div>
+            <nav class="flex-1 p-4 space-y-2">
+                <a href="#" class="flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded" hx-get="/api/status" hx-target="#main-content" hx-swap="innerHTML">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                    Dashboard
+                </a>
+                <a href="#" class="flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded" hx-get="/api/tools" hx-target="#main-content" hx-swap="innerHTML">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    Tools
+                </a>
+                <a href="#" class="flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded" hx-get="/api/agents" hx-target="#main-content" hx-swap="innerHTML">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+                    Agents
+                </a>
+                <a href="#" class="flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded" hx-get="/api/memory" hx-target="#main-content" hx-swap="innerHTML">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4"/></svg>
+                    Memory
+                </a>
+                <a href="#" class="flex items-center px-3 py-2 text-gray-300 hover:text-white hover:bg-gray-700 rounded">
+                    <svg class="w-5 h-5 mr-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    MCP
+                </a>
+            </nav>
+        </div>
+    </aside>
+
+    <!-- Mobile menu button -->
+    <button class="lg:hidden fixed top-4 left-4 z-50 p-2 bg-gray-800 rounded" @click="sidebarOpen = true">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+    </button>
+
+    <!-- Main Content -->
+    <main class="lg:ml-64 min-h-screen" id="main-content">
+        <header class="bg-gray-800 border-b border-gray-700 p-4">
+            <div class="flex items-center justify-between">
+                <h2 class="text-2xl font-bold" x-text="activeView || 'Dashboard'">Dashboard</h2>
+                <div class="flex items-center space-x-4">
+                    <span class="text-sm text-gray-400" x-text="modelInfo">Loading...</span>
+                    <div class="w-3 h-3 bg-green-500 rounded-full"></div>
+                    <span class="text-sm text-green-400">Online</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="p-6" id="dashboard-content">
+            <!-- Dashboard Overview -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mb-6" id="stats-grid">
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <p class="text-gray-500 text-sm">Model</p>
+                    <p class="text-2xl font-bold text-cyan-400" x-text="modelInfo || 'Loading...'">Loading...</p>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <p class="text-gray-500 text-sm">Tools</p>
+                    <p class="text-2xl font-bold" id="tools-count">Loading...</p>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <p class="text-gray-500 text-sm">Agents</p>
+                    <p class="text-2xl font-bold" id="agents-count">Loading...</p>
+                </div>
+                <div class="bg-gray-800 rounded-lg p-4 border border-gray-700">
+                    <p class="text-gray-500 text-sm">Memory</p>
+                    <p class="text-2xl font-bold" id="memory-count">Loading...</p>
+                </div>
+            </div>
+
+            <!-- Tools List -->
+            <div class="bg-gray-800 rounded-lg border border-gray-700" id="tools-list">
+                <div class="p-4 border-b border-gray-700">
+                    <h3 class="text-lg font-semibold">Available Tools</h3>
+                </div>
+                <div class="divide-y divide-gray-700" id="tools-container">
+                    Loading...
+                </div>
+            </div>
+
+            <!-- Agents -->
+            <div class="bg-gray-800 rounded-lg border border-gray-700 mt-6" id="agents-list" style="display:none">
+                <div class="p-4 border-b border-gray-700">
+                    <h3 class="text-lg font-semibold">Agent Sessions</h3>
+                </div>
+                <div class="divide-y divide-gray-700" id="agents-container">
+                    Loading...
+                </div>
+            </div>
+
+            <!-- Memory -->
+            <div class="bg-gray-800 rounded-lg border border-gray-700 mt-6" id="memory-view" style="display:none">
+                <div class="p-4 border-b border-gray-700">
+                    <h3 class="text-lg font-semibold">Memory Status</h3>
+                </div>
+                <div class="p-4" id="memory-container">
+                    Loading...
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Load initial data
+        async function loadDashboard() {
+            try {
+                const status = await fetch('/api/status').then(r => r.json());
+                document.getElementById('tools-count').textContent = status.tools_count;
+                document.getElementById('agents-count').textContent = status.agent_sessions;
+                document.getElementById('memory-count').textContent = status.memory_entries;
+                document.querySelector('[x-text="modelInfo"]').textContent = `${status.model} (${status.provider})`;
+            } catch (e) {
+                console.error('Failed to load status', e);
+            }
+        }
+
+        async function loadTools() {
+            try {
+                const tools = await fetch('/api/tools').then(r => r.json());
+                const container = document.getElementById('tools-container');
+                container.innerHTML = tools.map(t => `
+                    <div class="p-4 hover:bg-gray-750 flex items-center justify-between">
+                        <div>
+                            <p class="font-medium">${t.name}</p>
+                            <p class="text-sm text-gray-500">${t.description.substring(0, 80)}...</p>
+                        </div>
+                        ${t.dangerous ? '<span class="px-2 py-1 text-xs bg-red-900 text-red-300 rounded">DANGEROUS</span>' : ''}
+                    </div>
+                `).join('');
+            } catch (e) {
+                console.error('Failed to load tools', e);
+            }
+        }
+
+        async function loadAgents() {
+            try {
+                const agents = await fetch('/api/agents').then(r => r.json());
+                const container = document.getElementById('agents-container');
+                if (agents.length === 0) {
+                    container.innerHTML = '<div class="p-4 text-gray-500 text-center">No active agent sessions</div>';
+                } else {
+                    container.innerHTML = agents.map(a => `
+                        <div class="p-4 hover:bg-gray-750">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="font-medium">${a.name} <span class="text-sm text-gray-500">(${a.id})</span></p>
+                                    <p class="text-sm text-gray-500">Branch: ${a.branch} | ${a.path}</p>
+                                </div>
+                                <span class="px-2 py-1 text-xs rounded ${a.state === 'busy' ? 'bg-yellow-900 text-yellow-300' : 'bg-green-900 text-green-300'}">${a.state.toUpperCase()}</span>
+                            </div>
+                        </div>
+                    `).join('');
+                }
+            } catch (e) {
+                console.error('Failed to load agents', e);
+            }
+        }
+
+        async function loadMemory() {
+            try {
+                const mem = await fetch('/api/memory').then(r => r.json());
+                document.getElementById('memory-container').innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div class="bg-gray-700 p-4 rounded"><p class="text-gray-500 text-sm">FTS Entries</p><p class="text-2xl font-bold">${mem.fts_entries}</p></div>
+                        <div class="bg-gray-700 p-4 rounded"><p class="text-gray-500 text-sm">Sessions</p><p class="text-2xl font-bold">${mem.sessions}</p></div>
+                        <div class="bg-gray-700 p-4 rounded"><p class="text-gray-500 text-sm">Vector Memories</p><p class="text-2xl font-bold">${mem.vector_count}</p></div>
+                    </div>
+                `;
+            } catch (e) {
+                console.error('Failed to load memory', e);
+            }
+        }
+
+        // HTMX event handlers
+        document.body.addEventListener('htmx:afterSwap', function(evt) {
+            if (evt.detail.target.id === 'main-content') {
+                const path = evt.detail.pathInfo.requestPath;
+                if (path === '/api/tools') {
+                    document.getElementById('tools-list').style.display = 'block';
+                    document.getElementById('agents-list').style.display = 'none';
+                    document.getElementById('memory-view').style.display = 'none';
+                    loadTools();
+                } else if (path === '/api/agents') {
+                    document.getElementById('tools-list').style.display = 'none';
+                    document.getElementById('agents-list').style.display = 'block';
+                    document.getElementById('memory-view').style.display = 'none';
+                    loadAgents();
+                } else if (path === '/api/memory') {
+                    document.getElementById('tools-list').style.display = 'none';
+                    document.getElementById('agents-list').style.display = 'none';
+                    document.getElementById('memory-view').style.display = 'block';
+                    loadMemory();
+                }
+            }
+        });
+
+        // Initial load
+        loadDashboard();
+    </script>
+</body>
+</html>

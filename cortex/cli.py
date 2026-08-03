@@ -62,7 +62,7 @@ SLASH_COMMANDS = [
     "/audit", "/fix", "/plan", "/swarm", "/architect", "/shadow",
     "/meta", "/search", "/memory", "/skills", "/gateway", "/fts",
     "/mcp", "/symbols", "/consolidate", "/sandbox",
-    "/worktree", "/agent",
+    "/worktree", "/agent", "/dashboard", "/vision",
     "/sessions", "/tokens", "/model", "/personality",
     "/new", "/fork", "/resume", "/tools", "/clear", "/help"
 ]
@@ -390,6 +390,41 @@ def chat(
                             ))
                         else:
                             print_error(f"Unknown /agent command: {subcmd}. Use: status")
+
+                elif slash_cmd == "/dashboard":
+                    if not arg:
+                        import webbrowser
+                        print_success("Starting Cortex Dashboard on http://localhost:8080")
+                        print("Press Ctrl+C to stop the dashboard server")
+                        from cortex.dashboard import start_dashboard
+                        try:
+                            webbrowser.open("http://localhost:8080")
+                        except:
+                            pass
+                        start_dashboard()
+                    else:
+                        parts = arg.split(maxsplit=1)
+                        subcmd = parts[0].lower() if parts else ""
+                        if subcmd == "start":
+                            print_success("Starting Cortex Dashboard...")
+                            from cortex.dashboard import start_dashboard
+                            start_dashboard()
+                        else:
+                            print_error(f"Unknown /dashboard command: {subcmd}. Use: start")
+
+                elif slash_cmd == "/vision":
+                    if not arg:
+                        print_error("Usage: /vision <image_path> [prompt]")
+                    else:
+                        parts = arg.split(maxsplit=1)
+                        image_path = parts[0]
+                        prompt = parts[1] if len(parts) > 1 else "Describe this image in detail. Include any text, objects, UI elements, code, diagrams, or other visual information."
+                        tool = registry.get_tool("analyze_image")
+                        result = tool.execute(path=image_path, prompt=prompt)
+                        if result.success:
+                            console.print(Panel(result.output, title=f"[bold]🖼 Vision Analysis[/bold]", border_style="cyan"))
+                        else:
+                            print_error(result.error or result.output)
 
                 elif slash_cmd == "/skills":
                     parts = arg.split(maxsplit=1)

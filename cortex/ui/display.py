@@ -145,8 +145,13 @@ def print_error(msg: str):
 def print_success(msg: str):
     console.print(f"[bold green]✓[/bold green] {msg}")
 
-def get_input_prompt() -> str:
-    return "> "
+def get_input_prompt(session_id: str = "default") -> PromptSession:
+    history_file = os.path.join(os.path.dirname(HISTORY_FILE), f"history_{session_id}.txt")
+    return PromptSession(
+        history=FileHistory(history_file),
+        auto_suggest=AutoSuggestFromHistory(),
+        message="> "
+    )
 
 def print_help_menu():
     console.print("\n[bold cyan]Cortex Commands & Shortcuts:[/bold cyan]")
@@ -166,6 +171,8 @@ def print_help_menu():
     console.print("  [bold yellow]/sandbox <cmd> [img][/bold yellow] • Isolated Docker sandbox execution")
     console.print("  [bold yellow]/worktree <cmd> <...>[/bold yellow] • Agent worktree isolation (create/list/remove/merge)")
     console.print("  [bold yellow]/agent [status][/bold yellow] • Agent Manager status & control")
+    console.print("  [bold yellow]/dashboard [start][/bold yellow] • Web dashboard (FastAPI + HTMX)")
+    console.print("  [bold yellow]/vision <img> [prompt][/bold yellow] • Multi-modal image analysis with vision LLM")
     console.print("  [bold yellow]/tools[/bold yellow]           • Display active Tool Registry")
     console.print("  [bold yellow]/clear[/bold yellow]           • Clear terminal screen")
     console.print("  [bold yellow]/help[/bold yellow]            • Display command menu\n")
