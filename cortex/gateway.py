@@ -153,6 +153,8 @@ class GatewayDaemon:
         self.telegram_allowed_chats = set(
             os.getenv("TELEGRAM_ALLOWED_CHATS", "").split(",") if os.getenv("TELEGRAM_ALLOWED_CHATS") else []
         )
+        self.telegram_polling = False
+        self.telegram_poll_thread: Optional[threading.Thread] = None
         self.discord_webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
         
         self.agent: Optional["CortexAgent"] = None
@@ -212,6 +214,7 @@ class GatewayDaemon:
     def get_status(self) -> Dict[str, Any]:
         return {
             "running": self.running,
+            "polling": self.telegram_polling,
             "host": self.host,
             "port": self.port,
             "telegram_configured": bool(self.telegram_bot_token),
@@ -253,6 +256,83 @@ class GatewayDaemon:
         except Exception:
             pass
 
+    def _poll_telegram(self):
+        offset = None
+        while self.telegram_polling:
+            try:
+                import requests
+                url = f"https://api.telegram.org/bot{self.telegram_bot_token}/getUpdates"
+                params = {"timeout": 25}
+                if offset is not None:
+                    params["offset"] = offset
+                response = requests.get(url, params=params, timeout=30)
+                if response.status_code != 200:
+                    time.sleep(2)
+                    continue
+                data = response.json()
+                if not data.get("ok"):
+                    time.sleep(2)
+                    continue
+                for update in data.get("result", []):
+                    offset = update["update_id"] + 1
+                    message = update.get("message", {})
+                    text = message.get("text", "")
+                    chat_id = message.get("chat", {}).get("id")
+                    if not text or not chat_id:
+                        continue
+                    if str(chat_id) not in self.telegram_allowed_chats:
+                        continue
+                    session_id = f"telegram-{chat_id}"
+                    result = self.execute_task(text, session_id, auto_approve=True)
+                    self._send_telegram_reply(chat_id, result)
+            except Exception:
+                time.sleep(2)
+
+    def start_telegram_polling(self) -> ToolResult:
+        if not self.telegram_bot_token:
+            return ToolResult(success=False, output="", error="Telegram token missing")
+        if self.telegram_polling:
+            return ToolResult(success=False, output="", error="Telegram polling already running")
+        try:
+            import requests
+            url = f"https://api.telegram.org/bot{self.telegram_bot_token}/deleteWebhook"
+            response = requests.post(
+                url,
+                json={"drop_pending_updates": False},
+                timeout=10,
+            )
+            if response.status_code != 200:
+                return ToolResult(success=False, output="", error=f"HTTP {response.status_code}: {response.text}")
+            data = response.json()
+            if not data.get("ok"):
+                return ToolResult(success=False, output="", error=f"Telegram error {data.get('error_code')}: {data.get('description')}")
+        except Exception as e:
+            return ToolResult(success=False, output="", error=str(e))
+
+        if self.agent is None:
+            try:
+                from cortex.agent import CortexAgent
+                self.agent = CortexAgent(self.config, auto_approve=True)
+            except Exception as e:
+                return ToolResult(success=False, output="", error=str(e))
+        try:
+            self.telegram_polling = True
+            self.telegram_poll_thread = threading.Thread(target=self._poll_telegram, daemon=True)
+            self.telegram_poll_thread.start()
+        except Exception as e:
+            self.telegram_polling = False
+            return ToolResult(success=False, output="", error=str(e))
+        return ToolResult(success=True, output="Telegram long-polling started")
+
+    def stop_telegram_polling(self) -> ToolResult:
+        if not self.telegram_polling:
+            return ToolResult(success=False, output="", error="Telegram polling not running")
+
+        self.telegram_polling = False
+        if self.telegram_poll_thread:
+            self.telegram_poll_thread.join(timeout=25)
+        self.telegram_poll_thread = None
+        return ToolResult(success=True, output="Telegram long-polling stopped")
 
 _gateway_daemon: Optional[GatewayDaemon] = None
 
@@ -310,6 +390,7 @@ def gateway_status() -> ToolResult:
         output = [
             "🌐 Cortex Gateway Status:",
             f"  Running: {'✅' if status['running'] else '❌'}",
+            f"  Polling: {'✅' if status['polling'] else '❌'}",
             f"  Host: {status['host']}:{status['port']}",
             f"  Telegram: {'✅ Configured' if status['telegram_configured'] else '❌ Not configured'}",
             f"  Discord: {'✅ Configured' if status['discord_configured'] else '❌ Not configured'}",
@@ -339,3 +420,26 @@ def gateway_trigger(prompt: str, session_id: str = "gateway", auto_approve: bool
         result = _gateway_daemon.execute_task(prompt, session_id, auto_approve)
         return ToolResult(success=True, output=result)
     return ToolResult(success=False, output="", error="Gateway not running. Use gateway_start first.")
+
+
+@registry.register(
+    name="gateway_poll_start",
+    description="Start Telegram long-polling.",
+    parameters={"type": "object", "properties": {}, "required": []},
+    is_dangerous=False
+)
+def gateway_poll_start() -> ToolResult:
+    gateway = get_gateway()
+    return gateway.start_telegram_polling()
+
+
+@registry.register(
+    name="gateway_poll_stop",
+    description="Stop Telegram long-polling.",
+    parameters={"type": "object", "properties": {}, "required": []},
+    is_dangerous=False
+)
+def gateway_poll_stop() -> ToolResult:
+    gateway = get_gateway()
+    return gateway.stop_telegram_polling()
+
