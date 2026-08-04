@@ -20,6 +20,8 @@ from cortex.ui.display import (
     print_sessions,
     print_mcp_servers,
     export_session,
+    search_history,
+    print_history_table,
 )
 
 __all__ = [
