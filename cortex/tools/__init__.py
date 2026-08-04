@@ -11,8 +11,6 @@ import cortex.tools.diff_editor
 import cortex.tools.file_watcher
 import cortex.tools.vision
 import cortex.tools.discord
-import cortex.tools.gateway_poll_start
-import cortex.tools.gateway_poll_stop
 
 # Automatically load any dynamic self-evolving tools from ~/.cortex/custom_tools/
 load_custom_tools()
