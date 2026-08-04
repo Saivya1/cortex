@@ -13,6 +13,10 @@
   <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux-orange?style=for-the-badge" alt="OS Platform" />
 </p>
 
+<p align="center">
+  <code><b>Contract Address (CA):</b> 5R9Ho2DapByoQdtBMFyZGu65rrsCQpibWTAWQLrgpump</code>
+</p>
+
 <br />
 
 <p align="center">
