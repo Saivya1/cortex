@@ -153,6 +153,7 @@ class GatewayDaemon:
         self.telegram_allowed_chats = set(
             os.getenv("TELEGRAM_ALLOWED_CHATS", "").split(",") if os.getenv("TELEGRAM_ALLOWED_CHATS") else []
         )
+        self.telegram_auto_approve = os.getenv("TELEGRAM_AUTO_APPROVE","false").lower() == "true"
         self.telegram_polling = False
         self.telegram_poll_thread: Optional[threading.Thread] = None
         self.discord_webhook_url = os.getenv("DISCORD_WEBHOOK_URL")
@@ -276,14 +277,14 @@ class GatewayDaemon:
                 for update in data.get("result", []):
                     offset = update["update_id"] + 1
                     message = update.get("message", {})
-                    text = message.get("text", "")
+                    text = message.get("text", "")[:4096]
                     chat_id = message.get("chat", {}).get("id")
                     if not text or not chat_id:
                         continue
                     if str(chat_id) not in self.telegram_allowed_chats:
                         continue
                     session_id = f"telegram-{chat_id}"
-                    result = self.execute_task(text, session_id, auto_approve=True)
+                    result = self.execute_task(text, session_id, auto_approve=self.telegram_auto_approve)
                     self._send_telegram_reply(chat_id, result)
             except Exception:
                 time.sleep(2)
@@ -291,6 +292,8 @@ class GatewayDaemon:
     def start_telegram_polling(self) -> ToolResult:
         if not self.telegram_bot_token:
             return ToolResult(success=False, output="", error="Telegram token missing")
+        if not self.telegram_allowed_chats:
+            return ToolResult(success=False, output="", error="TELEGRAM_ALLOWED_CHATS environment variable is required for security.")
         if self.telegram_polling:
             return ToolResult(success=False, output="", error="Telegram polling already running")
         try:
