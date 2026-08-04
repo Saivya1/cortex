@@ -128,15 +128,15 @@ def chat(
         print_tool_result(success, output, error)
         status_bar.set_status("ready")
 
-    # Get input prompt
-    session = get_input_prompt(current_session)
+    # Get input prompt with slash autocompleter
+    session = get_input_prompt(current_session, completer=slash_completer)
 
     console.print("[dim]Type [bold cyan]/help[/bold cyan] for commands or [bold white]exit[/bold white] to quit.[/dim]\n")
 
     while True:
         try:
-            # Update prompt with current session
-            session = get_input_prompt(session_manager.get_current_session() or "default")
+            # Update prompt with current session and slash autocompleter
+            session = get_input_prompt(session_manager.get_current_session() or "default", completer=slash_completer)
 
             user_input = session.prompt()
             cmd = user_input.strip()

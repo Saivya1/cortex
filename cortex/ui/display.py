@@ -173,14 +173,18 @@ def export_session(fmt: str) -> str:
         console.save_html(file_path, theme=MONOKAI)
     return file_path
 
-def get_input_prompt(session_id: str = "default") -> PromptSession:
-    """Return PromptSession with HTML formatted cyan prompt symbol."""
+def get_input_prompt(session_id: str = "default", completer=None) -> PromptSession:
+    """Return PromptSession with HTML formatted cyan prompt symbol and slash command completer."""
     history_file = os.path.join(os.path.dirname(HISTORY_FILE), f"history_{session_id}.txt")
-    return PromptSession(
-        history=FileHistory(history_file),
-        auto_suggest=AutoSuggestFromHistory(),
-        message=HTML("<cyan><b>❯ </b></cyan>"),
-    )
+    kwargs = {
+        "history": FileHistory(history_file),
+        "auto_suggest": AutoSuggestFromHistory(),
+        "message": HTML("<cyan><b>❯ </b></cyan>"),
+    }
+    if completer:
+        kwargs["completer"] = completer
+        kwargs["complete_while_typing"] = True
+    return PromptSession(**kwargs)
 
 @contextmanager
 def thinking_spinner(msg: str = "Cortex is thinking..."):
