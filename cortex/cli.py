@@ -65,7 +65,7 @@ app = typer.Typer(
 SLASH_COMMANDS = [
     "/audit", "/fix", "/plan", "/swarm", "/architect", "/shadow",
     "/meta", "/search", "/memory", "/skills", "/gateway", "/fts",
-    "/mcp", "/symbols", "/consolidate", "/sandbox", "/auth",
+    "/mcp", "/symbols", "/consolidate", "/sandbox", "/auth", "/cache",
     "/worktree", "/agent", "/dashboard", "/vision",
     "/sessions", "/tokens", "/model", "/personality",
     "/new", "/fork", "/resume", "/tools", "/clear", "/help", "/export",
@@ -445,6 +445,28 @@ def chat(
                                 print_error(f"No additional keys found in pool for '{provider}'")
                         else:
                             print_error("Usage: /auth or /auth add <provider> <key> or /auth rotate <provider>")
+
+                elif slash_cmd == "/cache":
+                    from cortex.cache import response_cache
+                    if not arg or arg.lower() == "status":
+                        stats = response_cache.get_cache_stats()
+                        console.print(Panel(
+                            f"[bold cyan]⚡ Cortex Prompt/Response Cache Stats:[/bold cyan]\n"
+                            f"  • [dim]Cache Enabled:[/dim] {'✅ Yes' if stats['enabled'] else '❌ No'}\n"
+                            f"  • [dim]Cached Prompts:[/dim] [cyan]{stats['cached_prompts']}[/cyan]\n"
+                            f"  • [dim]Cache Hits:[/dim] [green]{stats['cache_hits']}[/green]\n"
+                            f"  • [dim]Estimated Tokens Saved:[/dim] [bold yellow]{stats['estimated_tokens_saved']:,}[/bold yellow] tokens\n"
+                            f"  • [dim]Database File:[/dim] {stats['db_file']}\n\n"
+                            "[dim]Commands:[/dim]\n"
+                            "  • `/cache clear` — Flush cached responses",
+                            title="[bold]⚡ Token Optimization Engine[/bold]",
+                            border_style="cyan"
+                        ))
+                    elif arg.lower() == "clear":
+                        cleared = response_cache.clear_cache()
+                        print_success(f"Cleared {cleared} cached prompt responses!")
+                    else:
+                        print_error("Usage: /cache or /cache clear")
 
                 elif slash_cmd == "/vision":
                     if not arg:

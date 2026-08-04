@@ -7,6 +7,7 @@ from google import genai
 from google.genai import types
 from cortex.config import CortexConfig, CONFIG_DIR
 from cortex.tools import registry
+from cortex.cache import response_cache
 
 AUTH_KEYS_FILE = CONFIG_DIR / "auth_keys.json"
 
@@ -131,10 +132,24 @@ class LLMProvider:
 
     def generate(self, messages: List[Dict[str, Any]], system_instruction: str = "") -> Dict[str, Any]:
         provider = self.config.default_provider.lower()
+        model = self.config.default_model
+
+        # Check prompt cache to save tokens
+        cached = response_cache.get_cached_response(provider, model, messages, system_instruction)
+        if cached:
+            print("\n[⚡ Cortex Token Saver] Returning cached response (0 tokens consumed)")
+            return cached
+
         if provider in ["custom", "openrouter", "openai"]:
-            return self._generate_openai_compatible(messages, system_instruction)
+            res = self._generate_openai_compatible(messages, system_instruction)
         else:
-            return self._generate_gemini(messages, system_instruction)
+            res = self._generate_gemini(messages, system_instruction)
+
+        # Cache response for future identical queries
+        if res and res.get("text"):
+            response_cache.cache_response(provider, model, messages, res, system_instruction, tokens_saved=len(res.get("text", "").split()))
+
+        return res
 
     def _generate_openai_compatible(self, messages: List[Dict[str, Any]], system_instruction: str = "") -> Dict[str, Any]:
         provider = self.config.default_provider.lower()
