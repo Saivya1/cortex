@@ -51,6 +51,8 @@ from cortex.ui import (
     print_sessions,
     print_mcp_servers,
     export_session,
+    search_history,
+    print_history_table,
 )
 from rich.live import Live
 from rich.panel import Panel
@@ -70,7 +72,7 @@ SLASH_COMMANDS = [
     "/worktree", "/agent", "/dashboard", "/vision",
     "/sessions", "/tokens", "/model", "/personality",
     "/new", "/fork", "/resume", "/tools", "/clear", "/help", "/export",
-    "/twitter-automation", "/twitter",
+    "/history", "/twitter-automation", "/twitter",
 ]
 
 
@@ -133,13 +135,13 @@ def chat(
     session = get_input_prompt(current_session, completer=slash_completer)
 
     console.print("[dim]Type [bold cyan]/help[/bold cyan] for commands or [bold white]exit[/bold white] to quit.[/dim]\n")
-
+    pending_default = ""
     while True:
         try:
             # Update prompt with current session and slash autocompleter
             session = get_input_prompt(session_manager.get_current_session() or "default", completer=slash_completer)
-
-            user_input = session.prompt()
+            user_input = session.prompt(default=pending_default)
+            pending_default = ""
             cmd = user_input.strip()
             if not cmd:
                 continue
@@ -722,6 +724,17 @@ def chat(
                     else:
                         filepath = export_session(fmt)
                         print_success(f"Session exported to: {filepath}")
+                
+                elif slash_cmd == "/history":
+                    # If no query given, return last [limit] queries
+                    results = search_history(arg, limit = 20)
+                    print_history_table(results)
+                    if results:
+                        choice = console.input("Load #: ").strip()
+                        selected = next(
+                            (r for r in results if str(r["line"]) == choice), None)
+                        if selected:
+                            pending_default = selected["content"]
 
                 elif slash_cmd in ["/twitter-automation", "/twitter"]:
                     import asyncio
