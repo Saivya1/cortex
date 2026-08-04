@@ -208,8 +208,9 @@ def print_help_menu():
     table.add_row("", "/shadow <cmd>", "Monitor execution & auto-heal errors")
 
     table.add_row("🤖 Agent Matrix", "/swarm <task>", "Deploy 100 parallel sub-agent matrix")
-    table.add_row("", "/worktree <cmd>", "Git Worktree branch isolation")
+    table.add_row("", "/worktree <cmd>", "Git worktree isolation manager")
     table.add_row("", "/agent [status]", "Agent Manager status & control")
+    table.add_row("", "/auth [add|rotate]", "Multi-Auth key rotator & failover")
     table.add_row("", "/sandbox <cmd>", "Isolated Docker container execution")
 
     table.add_row("🔌 Integrations", "/symbols <path>", "Parse AST symbols & file structure")

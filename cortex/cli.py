@@ -26,6 +26,8 @@ from cortex.skills import skill_manager
 from cortex.memory_fts import fts_memory
 from cortex.gateway import get_gateway
 from cortex.agent_manager import agent_manager, print_worktree_table
+from cortex.llm.provider import auth_rotator
+from cortex.memory_vector import vector_memory
 from cortex.twitter.automation_skill import twitter_automation_skill  # noqa: E402
 from cortex.ui import (
     console,
@@ -63,7 +65,7 @@ app = typer.Typer(
 SLASH_COMMANDS = [
     "/audit", "/fix", "/plan", "/swarm", "/architect", "/shadow",
     "/meta", "/search", "/memory", "/skills", "/gateway", "/fts",
-    "/mcp", "/symbols", "/consolidate", "/sandbox",
+    "/mcp", "/symbols", "/consolidate", "/sandbox", "/auth",
     "/worktree", "/agent", "/dashboard", "/vision",
     "/sessions", "/tokens", "/model", "/personality",
     "/new", "/fork", "/resume", "/tools", "/clear", "/help", "/export",
@@ -414,6 +416,35 @@ def chat(
                             start_dashboard()
                         else:
                             print_error(f"Unknown /dashboard command: {subcmd}. Use: start")
+
+                elif slash_cmd == "/auth":
+                    if not arg:
+                        status = auth_rotator.get_status()
+                        pools_str = "\n".join(f"  • [cyan]{p}:[/cyan] {count} key(s) pooled (Active key #{status['active_indices'].get(p, 0)+1})" for p, count in status['pools'].items())
+                        console.print(Panel(
+                            f"[bold cyan]🔑 Multi-Auth Key Rotator Status:[/bold cyan]\n{pools_str}\n\n"
+                            "[dim]Commands:[/dim]\n"
+                            "  • `/auth add <provider> <key>` — Add API key to pool\n"
+                            "  • `/auth rotate <provider>`   — Force key rotation",
+                            title="[bold]🔑 Multi-Auth Load Balancer[/bold]",
+                            border_style="cyan"
+                        ))
+                    else:
+                        parts = arg.split(maxsplit=2)
+                        subcmd = parts[0].lower() if parts else ""
+                        if subcmd == "add" and len(parts) >= 3:
+                            provider, key = parts[1], parts[2]
+                            auth_rotator.add_key(provider, key)
+                            print_success(f"Added API key to '{provider}' pool successfully!")
+                        elif subcmd == "rotate" and len(parts) >= 2:
+                            provider = parts[1]
+                            new_key = auth_rotator.rotate_key(provider, "Manual Trigger")
+                            if new_key:
+                                print_success(f"Rotated key for '{provider}'!")
+                            else:
+                                print_error(f"No additional keys found in pool for '{provider}'")
+                        else:
+                            print_error("Usage: /auth or /auth add <provider> <key> or /auth rotate <provider>")
 
                 elif slash_cmd == "/vision":
                     if not arg:
