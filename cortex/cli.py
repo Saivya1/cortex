@@ -617,7 +617,21 @@ def chat(
                             tool = registry.get_tool("gateway_trigger")
                             result = tool.execute(prompt=subarg)
                             console.print(Panel(result.output or "No output", title="[bold]Gateway Result[/bold]", border_style="green" if result.success else "red"))
-                    
+
+                    elif subcmd == "poll":
+                        poll_parts = subarg.split(maxsplit=1)
+                        poll_action = poll_parts[0].lower() if poll_parts else "start"
+                        if poll_action == "start":
+                            tool = registry.get_tool("gateway_poll_start")
+                            result = tool.execute()
+                            print_success(result.output) if result.success else print_error(result.error)
+                        elif poll_action == "stop":
+                            tool = registry.get_tool("gateway_poll_stop")
+                            result = tool.execute()
+                            print_success(result.output) if result.success else print_error(result.error)
+                        else:
+                            print_error("Usage: /gateway poll [start|stop]")
+
                     else:
                         tool = registry.get_tool("gateway_status")
                         result = tool.execute()
