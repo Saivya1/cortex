@@ -1,5 +1,7 @@
 <div align="center">
 
+<img src="assets/cortex_avatar.png" alt="Cortex Agent Avatar" width="220" style="border-radius: 50%; box-shadow: 0 8px 30px rgba(255, 120, 0, 0.3); margin-bottom: 15px;" />
+
 # ⚡ Cortex
 
 ### Autonomous AI Terminal Agent Engine
@@ -70,7 +72,14 @@ pip install -e .
 
 ### Configuration
 
-Configure your LLM provider API keys (OpenRouter, Google Gemini, OpenAI, or Custom Channel):
+Copy `.env.example` to `.env` and fill in your API keys:
+
+```bash
+# Create local environment configuration
+cp .env.example .env
+```
+
+Or configure via CLI:
 
 ```bash
 cortex config --openrouter-key "YOUR_API_KEY" --model "DeepSeek-V4-Pro"
