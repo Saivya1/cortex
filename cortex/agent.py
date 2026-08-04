@@ -53,10 +53,11 @@ class CortexAgent:
         cost = (tokens_in * 0.0001 / 1000) + (tokens_out * 0.0003 / 1000)
 
         # Update status bar
+        current_cost = getattr(status_bar, 'cost', 0.0)
         status_bar.update(
             tokens_in=self.total_tokens_in,
             tokens_out=self.total_tokens_out,
-            cost=status_bar.cost + cost
+            cost=current_cost + cost
         )
 
         # Record to memory

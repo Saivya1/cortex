@@ -300,6 +300,9 @@ class StatusBar:
         self.model = model
         self.session = session
         self.status = "ready"
+        self.tokens_in = 0
+        self.tokens_out = 0
+        self.cost = 0.0
     def start(self):
         pass
     def stop(self):
