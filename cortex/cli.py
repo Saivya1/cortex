@@ -66,6 +66,7 @@ SLASH_COMMANDS = [
     "/audit", "/fix", "/plan", "/swarm", "/architect", "/shadow",
     "/meta", "/search", "/memory", "/skills", "/gateway", "/fts",
     "/mcp", "/symbols", "/consolidate", "/sandbox", "/auth", "/cache",
+    "/research", "/meeting", "/calendar", "/jira", "/db",
     "/worktree", "/agent", "/dashboard", "/vision",
     "/sessions", "/tokens", "/model", "/personality",
     "/new", "/fork", "/resume", "/tools", "/clear", "/help", "/export",
@@ -467,6 +468,66 @@ def chat(
                         print_success(f"Cleared {cleared} cached prompt responses!")
                     else:
                         print_error("Usage: /cache or /cache clear")
+
+                elif slash_cmd == "/research":
+                    if not arg:
+                        print_error("Usage: /research <topic>")
+                    else:
+                        tool = registry.get_tool("deep_research")
+                        result = tool.execute(topic=arg)
+                        if result.success:
+                            console.print(Panel(result.output, title="[bold]🔬 Deep Research Report[/bold]", border_style="cyan"))
+                        else:
+                            print_error(result.error or result.output)
+
+                elif slash_cmd == "/meeting":
+                    if not arg:
+                        print_error("Usage: /meeting <audio_file_path>")
+                    else:
+                        tool = registry.get_tool("transcribe_audio_meeting")
+                        result = tool.execute(audio_path=arg)
+                        if result.success:
+                            console.print(Panel(result.output, title="[bold]🎙️ Meeting Transcriber[/bold]", border_style="green"))
+                        else:
+                            print_error(result.error or result.output)
+
+                elif slash_cmd == "/calendar":
+                    days = int(arg) if arg and arg.isdigit() else 1
+                    tool = registry.get_tool("get_calendar_events")
+                    result = tool.execute(days=days)
+                    if result.success:
+                        console.print(Panel(result.output, title="[bold]📅 Google Calendar Schedule[/bold]", border_style="cyan"))
+                    else:
+                        print_error(result.error or result.output)
+
+                elif slash_cmd == "/jira":
+                    if not arg:
+                        print_error("Usage: /jira <ticket_id> [status] [comment]")
+                    else:
+                        parts = arg.split(maxsplit=2)
+                        t_id = parts[0]
+                        if len(parts) > 1:
+                            status = parts[1]
+                            comment = parts[2] if len(parts) > 2 else ""
+                            tool = registry.get_tool("update_jira_ticket")
+                            result = tool.execute(ticket_id=t_id, status=status, comment=comment)
+                        else:
+                            tool = registry.get_tool("fetch_jira_ticket")
+                            result = tool.execute(ticket_id=t_id)
+                        
+                        if result.success:
+                            console.print(Panel(result.output, title="[bold]📋 Jira & Asana Sync[/bold]", border_style="yellow"))
+                        else:
+                            print_error(result.error or result.output)
+
+                elif slash_cmd == "/db":
+                    table_target = arg or "crm_leads"
+                    tool = registry.get_tool("query_structured_db")
+                    result = tool.execute(table_name=table_target)
+                    if result.success:
+                        console.print(Panel(result.output, title=f"[bold]📊 CLI Database: {table_target}[/bold]", border_style="cyan"))
+                    else:
+                        print_error(result.error or result.output)
 
                 elif slash_cmd == "/vision":
                     if not arg:

@@ -208,6 +208,11 @@ def print_help_menu():
     table.add_row("", "/sandbox <cmd>", "Isolated Docker container execution")
 
     table.add_row("🔌 Integrations", "/symbols <path>", "Parse AST symbols & file structure")
+    table.add_row("", "/research <topic>", "Multi-source autonomous Deep Research report")
+    table.add_row("", "/meeting <audio>", "Transcribe audio meeting notes & action items")
+    table.add_row("", "/calendar [days]", "Sync Google Calendar schedule & events")
+    table.add_row("", "/jira <ticket>", "Fetch & sync Jira / Asana issue tickets")
+    table.add_row("", "/db [table]", "Structured CLI CRM & Database Engine")
     table.add_row("", "/mcp <cmd>", "Manage Model Context Protocol servers")
     table.add_row("", "/skills", "Manage persistent reusable skills")
     table.add_row("", "/gateway", "Omni-Channel HTTP/Telegram/Discord gateway")

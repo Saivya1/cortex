@@ -11,6 +11,11 @@ import cortex.tools.diff_editor
 import cortex.tools.file_watcher
 import cortex.tools.vision
 import cortex.tools.discord
+import cortex.tools.deep_research
+import cortex.tools.audio_transcribe
+import cortex.tools.google_workspace
+import cortex.tools.pm_sync
+import cortex.tools.cli_db
 
 # Automatically load any dynamic self-evolving tools from ~/.cortex/custom_tools/
 load_custom_tools()
