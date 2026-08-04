@@ -182,7 +182,7 @@ def thinking_spinner(msg: str = "Cortex is thinking..."):
     with console.status(f"[bold cyan]⠋[/bold cyan] [dim]{msg}[/dim]", spinner="dots", spinner_style="cyan"):
         yield
 
-def search_history(query: str, limit: int) -> List[Dict[str, Any]]:
+def search_history(query: str = "", limit: int = 20) -> List[Dict[str, Any]]:
     """Fuzzy-filter entries from history_default.txt."""
     path = os.path.join(os.path.dirname(HISTORY_FILE), "history_default.txt")
     history = FileHistory(path).load_history_strings()
