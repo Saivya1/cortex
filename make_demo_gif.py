@@ -36,10 +36,10 @@ def generate_demo_gif(output_path: str = "demo.gif"):
     d1 = ImageDraw.Draw(img1)
     draw_terminal_base(d1)
     
-    d1.text((20, 55), "───────────────────────────────────────────────────────────────────────────────────", font=font, fill=text_dim)
-    d1.text((20, 75), "  ✦ CORTEX  ·  DeepSeek-V4-Pro (custom)  ·  session: default  ·  d:\\workspace", font=bold_font, fill=text_cyan)
-    d1.text((20, 95), "───────────────────────────────────────────────────────────────────────────────────", font=font, fill=text_dim)
-    d1.text((20, 120), "  type / for commands  ·  exit to quit", font=font, fill=text_dim)
+    d1.text((20, 55), "cortex v0.2.0 · DeepSeek-V4-Pro (custom)", font=bold_font, fill=text_cyan)
+    d1.text((20, 80), "cwd: d:\\workspace  ·  session: default", font=font, fill=text_dim)
+    d1.text((20, 105), "type / for commands  ·  press Ctrl+C to exit", font=font, fill=text_dim)
+    d1.text((20, 125), "───────────────────────────────────────────────────────────────────────────────────", font=font, fill=text_dim)
     d1.text((20, 160), "❯ ", font=bold_font, fill=text_cyan)
     
     for _ in range(3):
@@ -57,8 +57,8 @@ def generate_demo_gif(output_path: str = "demo.gif"):
     # Frame 3: Tool Execution
     img3 = img2.copy()
     d3 = ImageDraw.Draw(img3)
-    d3.text((20, 205), "● execute_command(command=\"python -c 'import requests; print(requests.get(\"https://wttr.in/Tokyo?format=3\").text)'\")", font=font, fill=text_cyan)
-    d3.text((40, 235), "│ Tokyo: ⛅️ +22°C", font=font, fill=text_dim)
+    d3.text((20, 205), "⏺ execute_command (command=\"python -c 'import requests; print(requests.get(\"https://wttr.in/Tokyo?format=3\").text)'\")", font=font, fill=text_cyan)
+    d3.text((40, 235), "└ Tokyo: ⛅️ +22°C", font=font, fill=text_dim)
     
     for _ in range(5):
         frames.append(img3)
@@ -66,7 +66,7 @@ def generate_demo_gif(output_path: str = "demo.gif"):
     # Frame 4: AI Response
     img4 = img3.copy()
     d4 = ImageDraw.Draw(img4)
-    d4.text((20, 280), "✦ Cortex", font=bold_font, fill=text_cyan)
+    d4.text((20, 280), "● Cortex", font=bold_font, fill=text_cyan)
     d4.text((20, 310), "Current weather in Tokyo is ⛅️ +22°C (Partly Cloudy).", font=font, fill=text_white)
     d4.text((20, 360), "❯ ", font=bold_font, fill=text_cyan)
     
