@@ -3,6 +3,7 @@ import sys
 import time
 import platform
 import threading
+import difflib
 from typing import Optional, List, Dict, Any
 from contextlib import contextmanager
 
@@ -181,6 +182,29 @@ def thinking_spinner(msg: str = "Cortex is thinking..."):
     with console.status(f"[bold cyan]⠋[/bold cyan] [dim]{msg}[/dim]", spinner="dots", spinner_style="cyan"):
         yield
 
+def search_history(query: str, limit: int) -> List[Dict[str, Any]]:
+    """Fuzzy-filter entries from history_default.txt."""
+    path = os.path.join(os.path.dirname(HISTORY_FILE), "history_default.txt")
+    history = FileHistory(path).load_history_strings()
+    entries = list(history)
+    if not query:
+        return [
+            {"line": i, "content": e}
+            for i, e in enumerate(entries[:limit], start=1)
+        ]
+    scored = []
+    for i, e in enumerate(entries, start=1):
+        ratio = difflib.SequenceMatcher(None, query.lower(), e.lower()).ratio()
+        if query.lower() in e.lower():
+            ratio = max(ratio, 0.9)
+        if ratio > 0.3:
+            scored.append((ratio, i, e))
+    scored.sort(key=lambda x: x[0], reverse=True)
+    return [
+        {"line": i, "content": e} 
+        for _, i, e in scored[:limit]
+    ]
+ 
 def print_help_menu():
     """Categorized, sleek help menu matching Claude Code & Hermes CLI."""
     table = Table(
@@ -237,6 +261,17 @@ def print_tools_table(tools_list):
         table.add_row(t.name if hasattr(t, 'name') else t.get('name'), "YES" if getattr(t, 'is_dangerous', False) else "No", t.description if hasattr(t, 'description') else t.get('description'))
     console.print(table)
 
+def print_history_table(results: List[Dict[str, Any]]):
+    if not results:
+        console.print("[dim]No history matches.[/dim]")
+        return
+    table = Table(title="Prompt History", border_style="cyan", box=box.ROUNDED)
+    table.add_column("#", style="dim", width=4)
+    table.add_column("Prompt", style="bright_white")
+    for r in results:
+        table.add_row(str(r["line"]), r["content"][:100])
+    console.print(table)
+    
 def print_memories(memories: List[Dict[str, Any]]):
     if not memories:
         console.print("[dim]No memories stored yet.[/dim]")
