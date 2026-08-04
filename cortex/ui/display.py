@@ -30,7 +30,7 @@ from prompt_toolkit.formatted_text import HTML
 from cortex.ui.audio import play_sound
 from cortex.config import HISTORY_FILE
 
-console = Console()
+console = Console(record=True)
 
 # ─── Professional Minimalist Aesthetic System ──────────────────────────────
 
@@ -252,21 +252,31 @@ def print_token_stats(stats: Dict[str, Any]):
         table.add_row(str(k), str(v))
     console.print(table)
 
-def print_sessions(sessions: List[str], current: str):
+def print_sessions(sessions: List[Any], current: str):
     table = Table(title="Sessions", border_style="cyan", box=box.ROUNDED)
     table.add_column("Session ID", style="bold white")
     table.add_column("Status", style="green")
     for s in sessions:
-        status = "Active" if s == current else ""
-        table.add_row(s, status)
+        s_id = s.get("id", str(s)) if isinstance(s, dict) else (getattr(s, "id", str(s)) if not isinstance(s, str) else s)
+        status = "Active" if s_id == current else ""
+        table.add_row(str(s_id), status)
     console.print(table)
 
-def print_mcp_servers(servers: List[Dict[str, Any]]):
+def print_mcp_servers(servers: List[Any]):
     table = Table(title="MCP Servers", border_style="cyan", box=box.ROUNDED)
     table.add_column("Server Name", style="bold white")
     table.add_column("Status", style="green")
     for s in servers:
-        table.add_row(s.get("name", ""), s.get("status", "connected"))
+        if isinstance(s, dict):
+            name = s.get("name", str(s))
+            status = s.get("status", "configured")
+        elif isinstance(s, str):
+            name = s
+            status = "configured"
+        else:
+            name = getattr(s, "name", str(s))
+            status = getattr(s, "status", "configured")
+        table.add_row(str(name), str(status))
     console.print(table)
 
 def print_worktree_table(sessions: List[Any]):
