@@ -4,6 +4,7 @@ import time
 import platform
 import threading
 from typing import Optional, List, Dict, Any
+from contextlib import contextmanager
 
 # Ensure UTF-8 output on Windows
 if sys.platform == "win32":
@@ -25,15 +26,16 @@ from rich import box
 from prompt_toolkit import PromptSession
 from prompt_toolkit.history import FileHistory
 from prompt_toolkit.auto_suggest import AutoSuggestFromHistory
+from prompt_toolkit.formatted_text import HTML
 from cortex.ui.audio import play_sound
 from cortex.config import HISTORY_FILE
 
 console = Console(record=True, highlight=False)
 
-# ─── Claude Code & Hermes CLI Aesthetic Engine ──────────────────────────────
+# ─── Ultra-Professional CLI Aesthetic System ───────────────────────────────
 
 def print_banner(model: str = "DeepSeek-V4-Pro", provider: str = "custom", session_id: str = None):
-    """Print ultra-sleek, minimalist header bar matching Claude Code & Hermes CLI."""
+    """Print high-end geometric logo banner and metadata card matching Claude Code & OpenCode."""
     cwd = os.getcwd()
     session_str = session_id or 'default'
 
@@ -42,10 +44,25 @@ def print_banner(model: str = "DeepSeek-V4-Pro", provider: str = "custom", sessi
         display_path = "..." + cwd[-47:]
 
     console.print()
-    console.print(f"[bold bright_cyan]cortex[/bold bright_cyan] [dim]v0.2.0[/dim] [dim]·[/dim] [bold white]{model}[/bold white] [dim]({provider})[/dim]")
-    console.print(f"[dim]cwd: {display_path}  ·  session: {session_str}[/dim]")
-    console.print(f"[dim]type [/dim][bold yellow]/[/bold yellow][dim] for commands  ·  press Ctrl+C to exit[/dim]")
-    console.print(f"[dim]{'─' * 72}[/dim]\n")
+    banner_logo = """[bold bright_cyan]
+  ╭──────────────────────────────────────────────────────────────────────────╮
+  │   ██████╗  ██████╗  ██████╗ ████████╗██████╗ ██╗  ██╗                  │
+  │  ██╔════╝ ██╔═══██╗██╔══██╗╚══██╔══╝██╔════╝ ╚██╗██╔╝                  │
+  │  ██║      ██║   ██║██████╔╝   ██║   █████╗    ╚███╔╝                   │
+  │  ██║      ██║   ██║██╔══██╗   ██║   ██╔══╝    ██╔██╗                   │
+  │  ╚██████╗ ╚██████╔╝██║  ██║   ██║   ███████╗ ██╔╝ ██╗                  │
+  │   ╚═════╝  ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝ ╚═╝  ╚═╝                  │
+  │[dim]  Autonomous AI Terminal Agent Engine  ·  v0.2.0                      [/dim]│
+  ╰──────────────────────────────────────────────────────────────────────────╯[/bold bright_cyan]"""
+
+    console.print(banner_logo)
+    console.print(
+        f"  [bold cyan]model:[/bold cyan] [bold white]{model}[/bold white] [dim]({provider})[/dim]  [dim]·[/dim]  "
+        f"[bold cyan]session:[/bold cyan] [white]{session_str}[/white]  [dim]·[/dim]  "
+        f"[bold cyan]path:[/bold cyan] [dim]{display_path}[/dim]"
+    )
+    console.print(f"  [dim]type [/dim][bold yellow]/[/bold yellow][dim] for commands  ·  type [/dim][bold yellow]/help[/bold yellow][dim] for help menu  ·  press Ctrl+C to exit[/dim]")
+    console.print(f"[dim]{'─' * 76}[/dim]\n")
     play_sound("success")
 
 def print_user_msg(msg: str):
@@ -157,14 +174,19 @@ def export_session(fmt: str) -> str:
     return file_path
 
 def get_input_prompt(session_id: str = "default") -> PromptSession:
+    """Return PromptSession with HTML formatted cyan prompt symbol."""
     history_file = os.path.join(os.path.dirname(HISTORY_FILE), f"history_{session_id}.txt")
     return PromptSession(
         history=FileHistory(history_file),
         auto_suggest=AutoSuggestFromHistory(),
-        message=[
-            ("class:prompt", "[bold bright_cyan]❯ [/bold bright_cyan]"),
-        ],
+        message=HTML("<cyan><b>❯ </b></cyan>"),
     )
+
+@contextmanager
+def thinking_spinner(msg: str = "Cortex is thinking..."):
+    """Animated status spinner during LLM thinking and reasoning."""
+    with console.status(f"[bold cyan]⠋[/bold cyan] [dim]{msg}[/dim]", spinner="dots", spinner_style="cyan"):
+        yield
 
 def print_help_menu():
     """Categorized, sleek help menu matching Claude Code & Hermes CLI."""
