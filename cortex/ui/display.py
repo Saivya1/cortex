@@ -30,51 +30,43 @@ from prompt_toolkit.formatted_text import HTML
 from cortex.ui.audio import play_sound
 from cortex.config import HISTORY_FILE
 
-console = Console(record=True, highlight=False)
+console = Console()
 
-# ─── Ultra-Professional CLI Aesthetic System ───────────────────────────────
+# ─── Professional Minimalist Aesthetic System ──────────────────────────────
 
 def print_banner(model: str = "DeepSeek-V4-Pro", provider: str = "custom", session_id: str = None):
-    """Print high-end geometric logo banner and metadata card matching Claude Code & OpenCode."""
+    """Print ultra-sleek, professional header bar with Cortex branding."""
     cwd = os.getcwd()
     session_str = session_id or 'default'
-
-    display_path = cwd
-    if len(cwd) > 50:
-        display_path = "..." + cwd[-47:]
+    
+    header_content = (
+        f"[bold bright_cyan]cortex[/bold bright_cyan] [dim]•[/dim] "
+        f"[bold white]{model}[/bold white] [dim]({provider})[/dim] [dim]•[/dim] "
+        f"[dim]session:[/dim] [cyan]{session_str}[/cyan] [dim]•[/dim] "
+        f"[dim]{cwd}[/dim]"
+    )
 
     console.print()
-    banner_logo = """[bold bright_cyan]
-  ╭──────────────────────────────────────────────────────────────────────────╮
-  │   ██████╗  ██████╗  ██████╗ ████████╗██████╗ ██╗  ██╗                  │
-  │  ██╔════╝ ██╔═══██╗██╔══██╗╚══██╔══╝██╔════╝ ╚██╗██╔╝                  │
-  │  ██║      ██║   ██║██████╔╝   ██║   █████╗    ╚███╔╝                   │
-  │  ██║      ██║   ██║██╔══██╗   ██║   ██╔══╝    ██╔██╗                   │
-  │  ╚██████╗ ╚██████╔╝██║  ██║   ██║   ███████╗ ██╔╝ ██╗                  │
-  │   ╚═════╝  ╚═════╝ ╚═╝  ╚═╝   ╚═╝   ╚══════╝ ╚═╝  ╚═╝                  │
-  │[dim]  Autonomous AI Terminal Agent Engine  ·  v0.2.0                      [/dim]│
-  ╰──────────────────────────────────────────────────────────────────────────╯[/bold bright_cyan]"""
-
-    console.print(banner_logo)
-    console.print(
-        f"  [bold cyan]model:[/bold cyan] [bold white]{model}[/bold white] [dim]({provider})[/dim]  [dim]·[/dim]  "
-        f"[bold cyan]session:[/bold cyan] [white]{session_str}[/white]  [dim]·[/dim]  "
-        f"[bold cyan]path:[/bold cyan] [dim]{display_path}[/dim]"
-    )
-    console.print(f"  [dim]type [/dim][bold yellow]/[/bold yellow][dim] for commands  ·  type [/dim][bold yellow]/help[/bold yellow][dim] for help menu  ·  press Ctrl+C to exit[/dim]")
-    console.print(f"[dim]{'─' * 76}[/dim]\n")
+    console.print(Panel(
+        header_content,
+        border_style="cyan",
+        box=box.ROUNDED,
+        expand=False,
+        padding=(0, 2)
+    ))
+    console.print("[dim]Type [bold yellow]'/'[/bold yellow] for commands, [bold yellow]'exit'[/bold yellow] to quit.[/dim]\n")
     play_sound("success")
 
 def print_user_msg(msg: str):
     """Clean minimalist user prompt rendering."""
-    console.print(f"\n[bold bright_cyan]❯[/bold bright_cyan] [bold bright_white]{msg}[/bold bright_white]")
+    console.print(f"\n[bold bright_cyan]>[/bold bright_cyan] [bright_white]{msg}[/bright_white]")
 
 def print_agent_msg(msg: str):
     """
     Flowing markdown response rendering.
-    Prints cleanly with Claude Code style bullet badge.
+    Prints cleanly with Cortex header badge.
     """
-    console.print("\n[bold bright_cyan]● Cortex[/bold bright_cyan]")
+    console.print("\n[bold cyan]● Cortex[/bold cyan]")
     
     if "```" in msg:
         parts = msg.split("```")
@@ -99,8 +91,8 @@ def print_agent_msg(msg: str):
 
 def print_tool_call(name: str, args: dict, is_dangerous: bool):
     """
-    Claude Code style tool execution badge:
-    ⏺ Running execute_command (command="...")
+    Compact tool execution badge:
+    ⏺ execute_command(command="...")
     """
     play_sound("tool")
     
@@ -108,42 +100,39 @@ def print_tool_call(name: str, args: dict, is_dangerous: bool):
     if args:
         for k, v in args.items():
             val_str = str(v)
-            if len(val_str) > 55:
-                val_str = val_str[:52] + "..."
+            if len(val_str) > 60:
+                val_str = val_str[:57] + "..."
             args_list.append(f'{k}="{val_str}"')
             
     args_str = ", ".join(args_list)
     danger_badge = " [bold red]!approval required[/bold red]" if is_dangerous else ""
     
-    console.print(f"\n[bold cyan]⏺[/bold cyan] [bold white]{name}[/bold white] [dim]({args_str})[/dim]{danger_badge}")
+    console.print(f"\n[bold cyan]⏺[/bold cyan] [bold white]{name}[/bold white][dim]({args_str})[/dim]{danger_badge}")
 
 def print_tool_result(success: bool, output: str, error: str = None):
     """
-    Claude Code style tool result output with subtle elbow connector line.
+    Compact tool result output with subtle left border line.
     """
     if success:
         clean_out = output.strip() if output else "Done"
         lines = clean_out.splitlines()
         if len(lines) > 8:
-            clean_out = "\n".join(lines[:8]) + f"\n... [+{len(lines)-8} lines truncated]"
+            clean_out = "\n".join(lines[:8]) + f"\n... [+{len(lines)-8} lines]"
             
-        for i, line in enumerate(clean_out.splitlines()):
-            prefix = "  └" if i == 0 else "   "
-            console.print(f"{prefix} [dim]{line}[/dim]")
+        for line in clean_out.splitlines():
+            console.print(f"  [dim]╵[/dim] [dim]{line}[/dim]")
         play_sound("success")
     else:
         err_msg = error or output
-        for i, line in enumerate(err_msg.splitlines()):
-            prefix = "  └" if i == 0 else "   "
-            console.print(f"{prefix} [red]{line}[/red]")
+        for line in err_msg.splitlines():
+            console.print(f"  [dim]╵[/dim] [red]{line}[/red]")
         play_sound("warning")
 
 def print_meta_synthesis(tool_name: str, code: str):
     play_sound("meta")
-    console.print(f"\n[bold magenta]⚡ Synthesized Tool:[/] [cyan]{tool_name}.py[/cyan]")
-    for i, line in enumerate(code.splitlines()[:6]):
-        prefix = "  └" if i == 0 else "   "
-        console.print(f"{prefix} [dim]{line}[/dim]")
+    console.print(f"\n[bold magenta]⚡ Synthesized tool:[/bold magenta] [cyan]{tool_name}.py[/cyan]")
+    for line in code.splitlines()[:6]:
+        console.print(f"  [dim]╵[/dim] [dim]{line}[/dim]")
 
 def confirm_execution(name: str, args: dict) -> bool:
     play_sound("warning")
@@ -215,24 +204,24 @@ def print_help_menu():
     table.add_row("", "/worktree <cmd>", "Git worktree isolation manager")
     table.add_row("", "/agent [status]", "Agent Manager status & control")
     table.add_row("", "/auth [add|rotate]", "Multi-Auth key rotator & failover")
+    table.add_row("", "/cache [status|clear]", "Token optimization & prompt cache")
     table.add_row("", "/sandbox <cmd>", "Isolated Docker container execution")
 
     table.add_row("🔌 Integrations", "/symbols <path>", "Parse AST symbols & file structure")
-    table.add_row("", "/mcp <cmd>", "Model Context Protocol (MCP) server manager")
-    table.add_row("", "/meta <tool>", "Synthesize custom Python tool dynamically")
-    table.add_row("", "/skills", "Manage persistent reusable Markdown skills")
+    table.add_row("", "/mcp <cmd>", "Manage Model Context Protocol servers")
+    table.add_row("", "/skills", "Manage persistent reusable skills")
+    table.add_row("", "/gateway", "Omni-Channel HTTP/Telegram/Discord gateway")
+    table.add_row("", "/fts <query>", "SQLite FTS5 full-text search index")
+    table.add_row("", "/consolidate", "Auto memory consolidation & extraction")
 
-    table.add_row("🧠 Memory & Core", "/fts <query>", "High-speed SQLite FTS5 full-text search")
-    table.add_row("", "/consolidate", "Consolidate facts into vector memory")
-    table.add_row("", "/dashboard", "Launch web dashboard (FastAPI + HTMX)")
-    table.add_row("", "/vision <img>", "Multi-modal image analysis with vision LLM")
-    table.add_row("", "/export [fmt]", "Export session as dark-themed HTML or SVG")
+    table.add_row("⚙️ Operations", "/export [html|svg]", "Export session as HTML page or SVG graphic")
     table.add_row("", "/tools", "Display active Tool Registry")
+    table.add_row("", "/sessions", "List and switch active session state")
+    table.add_row("", "/tokens", "Display token usage statistics")
     table.add_row("", "/clear", "Clear terminal screen")
+    table.add_row("", "/help", "Display command help menu")
 
-    console.print()
     console.print(table)
-    console.print()
 
 def print_tools_table(tools_list):
     table = Table(title="🔧 Cortex Tool Registry", border_style="cyan", box=box.ROUNDED)
@@ -281,11 +270,11 @@ def print_mcp_servers(servers: List[Dict[str, Any]]):
     console.print(table)
 
 def print_worktree_table(sessions: List[Any]):
-    table = Table(title="🌱 Active Git Worktrees", border_style="cyan", box=box.ROUNDED)
-    table.add_column("ID", style="dim")
-    table.add_column("Name", style="bold white")
-    table.add_column("Branch", style="cyan")
-    table.add_column("State", style="bold green")
+    table = Table(title="🤖 Git Worktree Agent Sessions", border_style="cyan", box=box.ROUNDED)
+    table.add_column("Session ID", style="bold white")
+    table.add_column("Name", style="bold cyan")
+    table.add_column("Branch", style="yellow")
+    table.add_column("State", style="green")
     table.add_column("Path", style="dim")
     for s in sessions:
         table.add_row(
@@ -307,15 +296,20 @@ def print_shadow_activation(cmd: str):
     console.print(f"\n[bold magenta]👻 Shadow Engine Active:[/] {cmd}")
 
 class StatusBar:
-    def __init__(self):
-        pass
+    def __init__(self, model: str = "DeepSeek-V4-Pro", session: str = "default"):
+        self.model = model
+        self.session = session
+        self.status = "ready"
     def start(self):
         pass
     def stop(self):
         pass
     def update(self, **kwargs):
-        pass
+        for k, v in kwargs.items():
+            setattr(self, k, v)
     def set_status(self, status: str):
-        pass
+        self.status = status
+    def render(self) -> Text:
+        return Text("")
 
 status_bar = StatusBar()
