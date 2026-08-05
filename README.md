@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <code><b>Contract Address (CA):</b> 5R9Ho2DapByoQdtBMFyZGu65rrsCQpibWTAWQLrgpump</code>
+
 </p>
 
 <br />
