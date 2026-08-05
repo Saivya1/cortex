@@ -72,7 +72,7 @@ SLASH_COMMANDS = [
     "/worktree", "/agent", "/dashboard", "/vision",
     "/sessions", "/tokens", "/model", "/personality",
     "/new", "/fork", "/resume", "/tools", "/clear", "/help", "/export",
-    "/history", "/twitter-automation", "/twitter",
+    "/history", "/twitter-automation", "/twitter", "/commit"
 ]
 
 
@@ -740,7 +740,29 @@ def chat(
                     import asyncio
                     result = asyncio.run(twitter_automation_skill.execute(slash_cmd, arg))
                     console.print(result)
-                        
+
+                elif slash_cmd == "/commit":
+                    repo_dir = os.getcwd()
+                    diff_res = registry.get_tool("get_git_diff").execute(repo_dir=repo_dir)
+                    if not diff_res.success:
+                        print_error(diff_res.error)
+                        continue
+
+                    prompt = (
+                        "Generate a conventional commit message (type(scope): subject) for this diff. "
+                        "Output ONLY the message, no quotes, no markdown, no explanation:\n\n"
+                        f"{diff_res.output[:8000]}"
+                    )
+                    msg = agent.run_query(prompt).strip().strip('"\'')
+                    status_bar.set_status("ready")
+
+                    if confirm_execution("git_commit", {"message": msg}):
+                        cres = registry.get_tool("git_commit").execute(message=msg, repo_dir=repo_dir)
+                        if cres.success:
+                            print_success(cres.output)
+                        else:
+                            print_error(cres.error)
+
                 else:
                     print_error(f"Unknown command '{slash_cmd}'", "Type /help for available commands.")
 

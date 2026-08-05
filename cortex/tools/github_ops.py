@@ -125,3 +125,41 @@ def create_github_pr(repo_dir: str, branch_name: str, commit_message: str, pr_ti
             )
     except Exception as e:
         return ToolResult(success=False, output="", error=str(e))
+
+@registry.register(
+    name="get_git_diff",
+    description="Return staged git diff from repo_dir.",
+    parameters={
+        "type": "object",
+        "properties": {"repo_dir": {"type": "string", "description": "Repo path."}},
+        "required": ["repo_dir"]
+    },
+    is_dangerous=False
+)
+def get_git_diff(repo_dir: str) -> ToolResult:
+    try:
+        repo_path = Path(repo_dir).resolve()
+        staged_changes = subprocess.run(["git", "diff", "--staged"], capture_output = True, check = True, text = True, cwd = repo_path).stdout
+        if not staged_changes:
+            return ToolResult(success=False, output="", error="No staged changes. Run `git add`")
+        return ToolResult(success=True, output=staged_changes.strip())
+    except Exception as e:
+        return ToolResult(success=False, output="", error=str(e))
+
+@registry.register(
+    name="git_commit",
+    description="Run git commit with provided message.",
+    parameters={
+        "type": "object",
+        "properties": {"message": {"type": "string"},
+                       "repo_dir": {"type": "string", "description": "Repo path, defaults to cwd."}},
+        "required": ["message", "repo_dir"]
+    },
+    is_dangerous=True
+)
+def git_commit(message: str, repo_dir: str) -> ToolResult:
+    try:
+        r = subprocess.run(["git", "commit", "-m", message],capture_output = True, check = True, text = True, cwd = repo_dir)
+        return ToolResult(success=True, output=f"Committed: {message}")
+    except Exception as e:
+        return ToolResult(success=False, output="", error=str(e))
